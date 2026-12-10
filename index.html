@@ -3,339 +3,390 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Camperroutes · Dordrecht op reis</title>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Outfit:wght@300;400;500&display=swap" rel="stylesheet">
+<title>Camperroutes: Dordrecht op reis</title>
+<meta name="description" content="Onze camperreizen vanuit Dordrecht: dag voor dag naar Puglia en Engeland, plus weekendjes weg.">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600&family=Outfit:wght@400;500&display=swap" rel="stylesheet">
 <link href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" rel="stylesheet">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>
+/* Hallmark · shape: app screen · genre: editorial · theme: brand · redesign: full · copy: verbatim
+ * paper: oklch(93.5% 0.03 85) · accent: oklch(55% 0.09 120) · display: Cormorant Garamond · body: Outfit
+ * nav: kept, the trip tabs as a top bar · signature: the route map beside the trip title · states: loading, error and done in the panel status lines, full
+ * axes: light/roman-serif/warm · posture: app · contrast: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E3 S4 R4 V3 · weakest: E, a 31-day ledger is long by nature; the day number carries drive or rest in colour so the eye skims it */
+/* Hallmark · waive 39b · div.day-header is a disclosure row (role=button) holding the title and the figures · the whole Rijdag or Rustdag row is the hit target that opens the day, like Alles uitklappen does for all days */
+/* Hallmark · answered F1 · straight quotes sit in the owner's itinerary prose, kept verbatim · F21 · dest-card h3 is read by the script (querySelector("h3")), kept · F4 · .tab-btn has no fill, only the active underline */
+/* Hallmark · finish-review: subagent · fix · 7 findings · 6 resolved (map refit, tab bar at 375, day-number wrap, drive/rest numerals in full rust and olive, bottom clearance for the button) 1 partial (the floating button still passes over content while scrolling, as before) · gap: none */
 
-  :root{--ink:#1a1410;--parchment:#f2ead8;--warm:#faf6ee;--rust:#b85c2a;--rust-light:#d4784a;--gold:#c8942a;--gold-light:#e8b84a;--olive:#6b7a3a;--olive-light:#9aae5a;--stone:#7a6a55;--border:#ddd0b8;--mid:#4a3e2e;}
-  .trip-view[data-theme="italy"]{--ink:#1a1410;--parchment:#f2ead8;--warm:#faf6ee;--rust:#b85c2a;--rust-light:#d4784a;--gold:#c8942a;--gold-light:#e8b84a;--olive:#6b7a3a;--olive-light:#9aae5a;--stone:#7a6a55;--border:#ddd0b8;--mid:#4a3e2e;}
-  *{margin:0;padding:0;box-sizing:border-box;}
-  body{background:var(--parchment);color:var(--ink);font-family:'Outfit',sans-serif;font-weight:300;line-height:1.65;min-height:100vh;}
-  header{background:var(--ink);color:var(--parchment);padding:3.5rem 2rem 3rem;text-align:center;position:relative;overflow:hidden;}
-  header::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 75% 30%,rgba(107,122,58,.35) 0%,transparent 55%),radial-gradient(ellipse at 15% 70%,rgba(200,148,42,.2) 0%,transparent 45%);}
-  .header-label{font-size:.72rem;letter-spacing:.25em;text-transform:uppercase;color:var(--gold-light);margin-bottom:.8rem;position:relative;}
-  header h1{font-family:'Cormorant Garamond',serif;font-size:clamp(2.2rem,6vw,4rem);font-weight:300;letter-spacing:.04em;line-height:1.1;position:relative;}
-  header h1 em{font-style:italic;color:var(--olive-light);}
-  .header-divider{width:60px;height:1px;background:var(--olive-light);margin:1.2rem auto;position:relative;}
-  .header-meta{font-size:.85rem;color:rgba(242,234,216,.65);letter-spacing:.08em;position:relative;}
-  .header-map{display:block;position:absolute;left:0;top:0;width:36%;min-width:150px;max-width:340px;height:100%;overflow:hidden;z-index:1;-webkit-mask-image:linear-gradient(to right,#000 60%,transparent 100%);mask-image:linear-gradient(to right,#000 60%,transparent 100%);}
-  .header-map .leaflet-container{width:100%;height:100%;background:#1a1410;font-family:'Outfit',sans-serif;}
-  .header-map .leaflet-control-attribution{font-size:.6rem;background:rgba(26,20,16,.55);color:#e8e0d0;padding:1px 5px;border-radius:2px 0 0 0;}
-  .header-map .leaflet-control-attribution a{color:#e8b84a;}
-  .header-map .leaflet-control-zoom,.header-map .leaflet-control-container .leaflet-top{display:none;}
-  @media (max-width:680px){.header-map{position:static;width:100%;height:130px;margin:0 0 1.1rem;-webkit-mask-image:none;mask-image:none;}}
-  .oktober-bar{background:var(--olive);color:#fff;text-align:center;padding:.7rem 1.5rem;font-size:.82rem;font-weight:500;letter-spacing:.06em;}
-  .specs-bar{background:var(--rust);color:var(--parchment);display:flex;justify-content:center;gap:0 2.5rem;padding:.9rem 2rem;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;flex-wrap:wrap;row-gap:.4rem;}
-  .container{max-width:880px;margin:0 auto;padding:2rem 1.5rem 7rem;}
-  .controls{display:flex;gap:.75rem;margin-bottom:.5rem;flex-wrap:wrap;}
-  .ctrl-btn{background:none;border:1px solid var(--border);color:var(--stone);font-family:'Outfit',sans-serif;font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;padding:.45rem 1rem;cursor:pointer;border-radius:2px;transition:all .2s;}
-  .ctrl-btn:hover{background:var(--olive);border-color:var(--olive);color:#fff;}
-  .phase-header{display:flex;align-items:center;gap:1rem;margin:2.5rem 0 1rem;}
-  .phase-label{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1.5rem;color:var(--olive);white-space:nowrap;}
-  .phase-line{flex:1;height:1px;background:var(--border);}
-  .phase-days{font-size:.75rem;color:var(--stone);white-space:nowrap;}
-  .day-card{background:var(--warm);border:1px solid var(--border);margin-bottom:.85rem;overflow:hidden;transition:box-shadow .25s,transform .15s;cursor:pointer;}
-  .day-card:hover{box-shadow:0 6px 24px rgba(26,20,16,.1);transform:translateY(-1px);}
-  .day-header{display:grid;grid-template-columns:64px 1fr auto;align-items:center;padding:1rem 1.25rem;gap:1rem;user-select:none;}
-  .day-num{font-family:'Cormorant Garamond',serif;font-size:2rem;font-weight:300;color:var(--border);text-align:center;line-height:1;}
-  .day-title{font-weight:500;font-size:.93rem;color:var(--ink);}
-  .day-sub{font-size:.78rem;color:var(--stone);margin-top:.15rem;}
-  .day-right{text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:.2rem;}
-  .day-km{font-weight:500;color:var(--rust);font-size:.88rem;}
-  .day-type{font-size:.7rem;color:var(--stone);}
-  .chevron{font-size:.65rem;color:var(--border);transition:transform .2s;margin-top:.2rem;}
-  .day-card.open .chevron{transform:rotate(180deg);}
-  .day-body{display:none;padding:0 1.25rem 1.25rem;border-top:1px solid var(--border);}
-  .day-body.open{display:block;}
-  .day-body p{font-size:.87rem;color:var(--mid);margin-top:.9rem;line-height:1.75;}
-  .tags{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.85rem;}
-  .tag{font-size:.68rem;padding:.2rem .65rem;border-radius:20px;letter-spacing:.06em;text-transform:uppercase;font-weight:500;}
-  .tag-hond{background:#eaf0e0;color:var(--olive);}
-  .tag-camper{background:#f0e4dc;color:var(--rust);}
-  .tag-wandel{background:#dce8f0;color:#3a6a80;}
-  .tag-rust{background:#f0ece0;color:var(--stone);}
-  .tag-natuur{background:#e4eed8;color:#4a6a20;}
-  .tag-oktober{background:#f0e8d0;color:var(--gold);}
-  .tag-ferry{background:#d8f0ec;color:#2a7a6a;}
-  .tag-warn{background:#fde8d8;color:var(--rust);}
-  .tag-puglia{background:#e8e0f4;color:#5a3a90;}
-  .info-box{padding:.8rem 1rem;margin-top:.85rem;font-size:.83rem;border-radius:0 2px 2px 0;line-height:1.6;}
-  .box-tip{background:#f5efe3;border-left:3px solid var(--gold);color:var(--mid);}
-  .box-tip strong{color:var(--gold);}
-  .box-camper{background:#eef2e8;border-left:3px solid var(--olive);color:var(--mid);}
-  .box-camper strong{color:var(--olive);}
-  .box-warn{background:#fdf0e8;border-left:3px solid var(--rust);color:var(--mid);}
-  .box-warn strong{color:var(--rust);}
-  .box-natuur{background:#edf4e4;border-left:3px solid var(--olive-light);color:var(--mid);}
-  .box-natuur strong{color:var(--olive);}
-  .box-puglia{background:#f0ecfa;border-left:3px solid #9a7acc;color:var(--mid);}
-  .box-puglia strong{color:#5a3a90;}
-  .box-scenic{background:#fdf4e0;border-left:3px solid #d9a83a;color:var(--mid);}
-  .box-scenic strong{color:#b8821a;}
-  .tag-scenic{background:#fbe8c0;color:#a8701a;}
-  .day-map-wrap{margin-top:.9rem;height:155px;overflow:hidden;border-radius:2px;background:#e8e2d5;position:relative;}
-  .day-map-wrap iframe{width:100%;height:100%;border:none;display:block;}
-  .day-map-wrap::after{content:'© OpenStreetMap';position:absolute;bottom:3px;right:5px;font-size:.58rem;color:rgba(0,0,0,.45);pointer-events:none;}
+/* ── Tokens: shared scale ─────────────────────────────────────────── */
+:root {
+  --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px;
+  --text-xs: 0.8125rem; --text-sm: 0.875rem; --text-md: 1rem; --text-lg: 1.2rem; --text-xl: 1.44rem; --text-2xl: 1.728rem; --text-3xl: 2.074rem; --text-display: 3.583rem;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-micro: 120ms; --dur-short: 220ms;
+  --container: 1120px; --gutter: 40px; --gap-columns: 32px;
+  --radius-control: 4px; --radius-card: 6px; --radius-pill: 999px;
+  --z-sticky-nav: 300; --z-fab: 350; --z-overlay: 400; --z-modal: 401;
+  --font-display: "Cormorant Garamond", ui-serif, Georgia, serif;
+  --font-body: "Outfit", ui-sans-serif, system-ui, sans-serif;
+  --display-weight: 400;
 
-  /* AI TIPS */
-  .ai-tips-label{font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;color:var(--olive);margin-top:1rem;margin-bottom:.3rem;display:none;}
-  .ai-tip-box{background:#edf4e4;border:1px solid #c4dba0;border-left:3px solid var(--olive);padding:.8rem 2rem .75rem .9rem;margin-top:.45rem;position:relative;border-radius:0 2px 2px 0;}
-  .ai-tip-title{font-size:.83rem;font-weight:500;color:#406020;margin-bottom:.25rem;}
-  .ai-tip-content{font-size:.83rem;color:var(--mid);line-height:1.65;}
-  .ai-tip-meta{font-size:.67rem;color:var(--stone);margin-top:.35rem;display:block;}
-  .ai-tip-del{position:absolute;top:.45rem;right:.5rem;background:none;border:none;cursor:pointer;color:var(--stone);font-size:1rem;line-height:1;opacity:.35;padding:.1rem .3rem;}
-  .ai-tip-del:hover{opacity:1;color:var(--rust);}
+  /* Brand palette (Italië is the house palette) */
+  --ink: #1a1410; --parchment: #f2ead8; --warm: #faf6ee; --rust: #b85c2a; --rust-light: #d4784a; --gold: #c8942a; --gold-light: #e8b84a; --olive: #6b7a3a; --olive-light: #9aae5a; --stone: #7a6a55; --border: #ddd0b8; --mid: #4a3e2e;
+  --sky: #3a6a80; --plum: #5a3a90; --teal: #2a7a6a;
+}
 
-  /* NOTES */
-  .notes-section{margin-top:.85rem;border-top:1px dashed var(--border);padding-top:.85rem;}
-  .notes-label{font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;color:var(--stone);margin-bottom:.4rem;}
-  .notes-textarea{width:100%;min-height:70px;background:#faf7f0;border:1px solid var(--border);border-radius:2px;padding:.6rem .75rem;font-family:'Outfit',sans-serif;font-size:.83rem;color:var(--ink);resize:vertical;line-height:1.6;transition:border-color .2s;}
-  .notes-textarea:focus{outline:none;border-color:var(--gold);}
-  .notes-textarea::placeholder{color:#c0b49a;}
-  .notes-save-row{display:flex;justify-content:flex-end;align-items:center;gap:.75rem;margin-top:.4rem;}
-  .notes-saved-msg{font-size:.72rem;color:var(--olive);opacity:0;transition:opacity .3s;}
-  .notes-saved-msg.show{opacity:1;}
-  .notes-save-btn{background:none;border:1px solid var(--gold);color:var(--gold);font-family:'Outfit',sans-serif;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;padding:.3rem .85rem;cursor:pointer;border-radius:2px;transition:all .2s;}
-  .notes-save-btn:hover{background:var(--gold);color:#fff;}
+/* ── Tokens: one palette per trip ─────────────────────────────────── */
+[data-theme="italy"] { --ink: #1a1410; --parchment: #f2ead8; --warm: #faf6ee; --rust: #b85c2a; --rust-light: #d4784a; --gold: #c8942a; --gold-light: #e8b84a; --olive: #6b7a3a; --olive-light: #9aae5a; --stone: #7a6a55; --border: #ddd0b8; --mid: #4a3e2e; }
+[data-theme="england"] { --ink: #12201c; --parchment: #eef2e4; --warm: #f8faf3; --rust: #2a6b5c; --rust-light: #3f8a76; --gold: #8a9a3a; --gold-light: #a8ba54; --olive: #3a5a7a; --olive-light: #5a80a8; --stone: #5a6a5a; --border: #cdd8bc; --mid: #2e3e30; }
+[data-theme="ocean"] { --ink: #0f1f26; --parchment: #e8f0ee; --warm: #f5faf9; --rust: #2a6b6b; --rust-light: #3f8a8a; --gold: #4a8a5a; --gold-light: #6aae7a; --olive: #2a5a7a; --olive-light: #4a80a8; --stone: #5a6e6a; --border: #c8dcd6; --mid: #1e3a38; }
+[data-theme="weekend"] { --ink: #1c2318; --parchment: #eef1e4; --warm: #f8faf2; --rust: #5c7a3a; --rust-light: #7a9a54; --gold: #b8862a; --gold-light: #d4a84a; --olive: #3a5a2a; --olive-light: #5a8040; --stone: #6a6e5a; --border: #d4dcc0; --mid: #2a3320; }
 
-  /* FAB */
-  .fab{position:fixed;bottom:1.75rem;right:1.75rem;background:var(--olive);color:#fff;border:none;border-radius:50px;padding:.9rem 1.45rem;font-family:'Outfit',sans-serif;font-size:.87rem;font-weight:500;cursor:pointer;box-shadow:0 4px 22px rgba(0,0,0,.28);z-index:100;transition:all .2s;letter-spacing:.03em;}
-  .fab:hover{background:var(--olive-light);transform:translateY(-2px);}
-  .overlay{position:fixed;inset:0;background:rgba(20,16,12,.68);z-index:200;opacity:0;pointer-events:none;transition:opacity .3s;}
-  .overlay.open{opacity:1;pointer-events:all;}
-  .tip-panel{position:fixed;bottom:0;left:0;right:0;background-color:#faf6ee !important;opacity:1 !important;border-top:2px solid var(--olive-light,#9aae5a);padding:1.75rem 1.5rem 2rem;z-index:201;transform:translateY(100%);transition:transform .3s cubic-bezier(.4,0,.2,1);max-height:80vh;overflow-y:auto;box-shadow:0 -8px 30px rgba(0,0,0,.35);}
-  .tip-panel.open{transform:translateY(0);}
-  .panel-hdr{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:.75rem;}
-  .panel-title{font-family:'Cormorant Garamond',serif;font-size:1.4rem;font-weight:300;}
-  .panel-close{background:none;border:none;color:var(--stone);font-size:1.25rem;cursor:pointer;padding:.1rem .3rem;line-height:1;}
-  .panel-sub{font-size:.82rem;color:var(--stone);margin-bottom:1rem;line-height:1.55;}
-  .panel-input{width:100%;min-height:90px;padding:.72rem .85rem;font-family:'Outfit',sans-serif;font-size:.87rem;color:#1a1410 !important;background-color:#f2ead8 !important;opacity:1 !important;border:1px solid var(--border,#ddd0b8);resize:vertical;line-height:1.6;border-radius:2px;transition:border-color .2s;}
-  .panel-input:focus{outline:none;border-color:var(--olive,#6b7a3a);}
-  .panel-row{display:flex;justify-content:space-between;align-items:center;margin-top:.75rem;gap:1rem;}
-  .panel-status{font-size:.78rem;color:var(--stone);flex:1;line-height:1.4;}
-  .panel-btn{background:var(--olive);color:#fff;border:none;padding:.65rem 1.5rem;font-family:'Outfit',sans-serif;font-size:.83rem;font-weight:500;cursor:pointer;letter-spacing:.04em;border-radius:2px;transition:background .2s;white-space:nowrap;}
-  .panel-btn:hover:not(:disabled){background:var(--olive-light);}
-  .panel-btn:disabled{opacity:.45;cursor:not-allowed;}
-  .preview-banner{background:#fff8e8;border:1px solid var(--gold);color:var(--mid);font-size:.78rem;padding:.7rem 1rem;margin-bottom:1.25rem;border-radius:2px;line-height:1.5;display:none;}
-  .preview-banner.show{display:block;}
-  .totals{background:var(--ink);color:var(--parchment);padding:2rem 1.5rem;margin-top:2.5rem;display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:1.5rem;text-align:center;position:relative;overflow:hidden;}
-  .totals::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 80% 50%,rgba(107,122,58,.25) 0%,transparent 60%);}
-  .total-item{position:relative;}
-  .total-val{font-family:'Cormorant Garamond',serif;font-size:2.2rem;font-weight:300;color:var(--gold-light);line-height:1;}
-  .total-lbl{font-size:.7rem;text-transform:uppercase;letter-spacing:.12em;color:rgba(242,234,216,.5);margin-top:.3rem;}
-  .legend{display:flex;gap:1.5rem;flex-wrap:wrap;margin-top:1.5rem;font-size:.75rem;color:var(--stone);}
-  .legend-item{display:flex;align-items:center;gap:.4rem;}
-  .dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;}
-  .dot-drive{background:var(--rust-light);}
-  .dot-rest{background:var(--olive-light);}
+/* ── Tokens: roles, resolved per trip ─────────────────────────────── */
+:root, .trip-view {
+  --color-paper: var(--parchment);
+  --color-paper-2: var(--warm);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--mid);
+  --color-muted: color-mix(in oklab, var(--stone) 72%, var(--ink));
+  --color-rule: var(--border);
+  --color-rule-strong: color-mix(in oklab, var(--border) 55%, var(--stone));
+  --color-accent: color-mix(in oklab, var(--olive) 88%, var(--ink));
+  --color-accent-hover: color-mix(in oklab, var(--olive) 70%, var(--ink));
+  --color-on-accent: var(--warm);
+  --color-focus: var(--rust);
+  --color-drive: color-mix(in oklab, var(--rust) 88%, var(--ink));
+  --color-rest: color-mix(in oklab, var(--olive) 88%, var(--ink));
+  --color-band: var(--ink);
+  --color-on-band: var(--parchment);
+  --color-on-band-muted: color-mix(in oklab, var(--parchment) 72%, var(--ink));
+  --color-band-rule: color-mix(in oklab, var(--parchment) 18%, var(--ink));
+  --color-figure: var(--gold-light);
+  --color-focus-band: var(--gold-light);
+  --color-scrim: color-mix(in oklab, var(--ink) 68%, transparent);
+  --color-shadow: color-mix(in oklab, var(--ink) 22%, transparent);
+  --color-hover: color-mix(in oklab, var(--ink) 5%, transparent);
+  --color-marker: var(--rust);
+  --color-marker-ring: var(--warm);
+  --tone-gold: color-mix(in oklab, var(--gold) 58%, var(--ink));
+  --tone-olive: color-mix(in oklab, var(--olive) 85%, var(--ink));
+  --tone-rust: color-mix(in oklab, var(--rust) 85%, var(--ink));
+  --tone-sky: var(--sky);
+  --tone-plum: var(--plum);
+  --tone-teal: var(--teal);
+  --tone-muted: var(--color-muted);
+}
+.trip-view[data-theme="england"] { --color-marker: var(--olive-light); }
+.trip-view[data-theme="ocean"] { --color-marker: var(--gold-light); }
 
+/* ── Base ─────────────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { overflow-x: clip; }
+html { scroll-padding-top: 80px; }
+body { background: var(--color-paper); color: var(--color-ink); font-family: var(--font-body); font-weight: 400; font-size: var(--text-md); line-height: 1.6; min-height: 100vh; -webkit-font-smoothing: antialiased; }
+::selection { background: color-mix(in oklab, var(--color-figure) 40%, transparent); color: var(--color-ink); }
+:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.16em; }
+a:hover { color: var(--color-drive); }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+h1, h3 { font-family: var(--font-display); font-weight: var(--display-weight); line-height: 1.05; overflow-wrap: break-word; min-width: 0; text-wrap: balance; }
+p { text-wrap: pretty; }
+.container { width: 100%; max-width: var(--container); margin-inline: auto; padding: var(--space-xl) var(--gutter) 120px; }
+.trip-view { display: none; background: var(--color-paper); color: var(--color-ink); }
+.trip-view.active { display: block; }
 
-  .trip-view[data-theme="england"] {
-    --ink: #12201c;
-    --parchment: #eef2e4;
-    --warm: #f8faf3;
-    --rust: #2a6b5c;
-    --rust-light: #3f8a76;
-    --gold: #8a9a3a;
-    --gold-light: #a8ba54;
-    --olive: #3a5a7a;
-    --olive-light: #5a80a8;
-    --stone: #5a6a5a;
-    --border: #cdd8bc;
-    --mid: #2e3e30;
-  }
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  body { background: var(--parchment); color: var(--ink); font-family: 'Outfit', sans-serif; font-weight: 300; line-height: 1.65; min-height: 100vh; }
-  header { background: var(--ink); color: var(--parchment); padding: 3.5rem 2rem 3rem; text-align: center; position: relative; overflow: hidden; }
-  header::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at 75% 30%, rgba(42,107,92,0.35) 0%, transparent 55%), radial-gradient(ellipse at 15% 70%, rgba(138,154,58,0.25) 0%, transparent 45%), radial-gradient(ellipse at 50% 100%, rgba(58,90,122,0.2) 0%, transparent 50%); }
-  .header-label { font-size: 0.72rem; letter-spacing: 0.25em; text-transform: uppercase; color: var(--gold-light); margin-bottom: 0.8rem; position: relative; }
-  header h1 { font-family: 'Cormorant Garamond', serif; font-size: clamp(2.2rem, 6vw, 4rem); font-weight: 300; letter-spacing: 0.04em; line-height: 1.1; position: relative; }
-  header h1 em { font-style: italic; color: var(--rust-light); }
-  .header-divider { width: 60px; height: 1px; background: var(--gold); margin: 1.2rem auto; position: relative; }
-  .header-meta { font-size: 0.85rem; color: rgba(238,242,228,0.65); letter-spacing: 0.08em; position: relative; }
-  .juni-bar { background: var(--gold); color: var(--ink); text-align: center; padding: 0.7rem 1.5rem; font-size: 0.82rem; font-weight: 500; letter-spacing: 0.06em; }
-  .specs-bar { background: var(--rust); color: var(--parchment); display: flex; justify-content: center; gap: 0 2.5rem; padding: 0.9rem 2rem; font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; flex-wrap: wrap; row-gap: 0.4rem; }
-  .container { max-width: 880px; margin: 0 auto; padding: 2rem 1.5rem 5rem; }
-  .controls { display: flex; gap: 0.75rem; margin-bottom: 0.5rem; flex-wrap: wrap; }
-  .ctrl-btn { background: none; border: 1px solid var(--border); color: var(--stone); font-family: 'Outfit', sans-serif; font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; padding: 0.45rem 1rem; cursor: pointer; border-radius: 2px; transition: all 0.2s; }
-  .ctrl-btn:hover, .ctrl-btn.active { background: var(--rust); border-color: var(--rust); color: white; }
-  .phase-header { display: flex; align-items: center; gap: 1rem; margin: 2.5rem 0 1rem; }
-  .phase-label { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 1.5rem; color: var(--rust); white-space: nowrap; }
-  .phase-line { flex: 1; height: 1px; background: var(--border); }
-  .phase-days { font-size: 0.75rem; color: var(--stone); white-space: nowrap; }
-  .day-card { background: var(--warm); border: 1px solid var(--border); margin-bottom: 0.85rem; overflow: hidden; transition: box-shadow 0.25s, transform 0.15s; cursor: pointer; }
-  .day-card:hover { box-shadow: 0 6px 24px rgba(18,32,28,0.1); transform: translateY(-1px); }
-  .day-header { display: grid; grid-template-columns: 64px 1fr auto; align-items: center; padding: 1rem 1.25rem; gap: 1rem; user-select: none; }
-  .day-num { font-family: 'Cormorant Garamond', serif; font-size: 2rem; font-weight: 300; color: var(--border); text-align: center; line-height: 1; }
-  .day-title { font-weight: 500; font-size: 0.93rem; color: var(--ink); }
-  .day-sub { font-size: 0.78rem; color: var(--stone); margin-top: 0.15rem; }
-  .day-right { text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 0.2rem; }
-  .day-km { font-weight: 500; color: var(--rust); font-size: 0.88rem; }
-  .day-type { font-size: 0.7rem; color: var(--stone); letter-spacing: 0.05em; }
-  .chevron { font-size: 0.65rem; color: var(--border); transition: transform 0.2s; margin-top: 0.2rem; }
-  .day-card.open .chevron { transform: rotate(180deg); }
-  .day-body { display: none; padding: 0 1.25rem 1.25rem; border-top: 1px solid var(--border); }
-  .day-body.open { display: block; }
-  .day-body p { font-size: 0.87rem; color: var(--mid); margin-top: 0.9rem; line-height: 1.75; }
-  .tags { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.85rem; }
-  .tag { font-size: 0.68rem; padding: 0.2rem 0.65rem; border-radius: 20px; letter-spacing: 0.06em; text-transform: uppercase; font-weight: 500; }
-  .tag-hond { background: #e2ecd8; color: var(--gold); }
-  .tag-camper { background: #dcece6; color: var(--rust); }
-  .tag-wandel { background: #dce6f0; color: var(--olive); }
-  .tag-rust { background: #e8ece0; color: var(--stone); }
-  .tag-stad { background: #ece0f0; color: #6a4a80; }
-  .tag-juni { background: #eef0d0; color: #7a8a2a; }
-  .tag-ferry { background: #d8ecec; color: #2a7a7a; }
-  .info-box { padding: 0.8rem 1rem; margin-top: 0.85rem; font-size: 0.83rem; border-radius: 0 2px 2px 0; line-height: 1.6; }
-  .box-tip { background: #eef2e0; border-left: 3px solid var(--gold); color: var(--mid); }
-  .box-tip strong { color: var(--gold); }
-  .box-camper { background: #e2ece6; border-left: 3px solid var(--rust); color: var(--mid); }
-  .box-camper strong { color: var(--rust); }
-  .box-juni { background: #f0f0d8; border-left: 3px solid var(--gold-light); color: var(--mid); }
-  .box-juni strong { color: var(--gold); }
-  .box-warn { background: #f0e4e0; border-left: 3px solid #a85a3a; color: var(--mid); }
-  .box-warn strong { color: #a85a3a; }
-  .box-community { background: #e0e8f0; border-left: 3px solid var(--olive); color: var(--mid); }
-  .box-community strong { color: var(--olive); }
-  .box-park { background: #dde8d4; border-left: 3px solid #4a7a3a; color: var(--mid); }
-  .box-park strong { color: #4a7a3a; }
-  .box-hike { background: #dde4ec; border-left: 3px solid var(--olive); color: var(--mid); }
-  .box-hike strong { color: var(--olive); }
-  .park-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 0.4rem 1rem; margin-top: 0.5rem; font-size: 0.8rem; }
-  .park-facts div span { display: block; font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--stone); }
-  .totals { background: var(--ink); color: var(--parchment); padding: 2rem 1.5rem; margin-top: 2.5rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 1.5rem; text-align: center; position: relative; overflow: hidden; }
-  .totals::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at 80% 50%, rgba(42,107,92,0.25) 0%, transparent 60%); }
-  .total-item { position: relative; }
-  .total-val { font-family: 'Cormorant Garamond', serif; font-size: 2.2rem; font-weight: 300; color: var(--gold-light); line-height: 1; }
-  .total-lbl { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.12em; color: rgba(238,242,228,0.5); margin-top: 0.3rem; }
-  .legend { display: flex; gap: 1.5rem; flex-wrap: wrap; margin-top: 1.5rem; font-size: 0.75rem; color: var(--stone); }
-  .legend-item { display: flex; align-items: center; gap: 0.4rem; }
-  .dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
-  .dot-drive { background: var(--rust-light); }
-  .dot-rest { background: var(--gold-light); }
+/* ── Top bar: the trip tabs ───────────────────────────────────────── */
+.tabbar { position: sticky; top: 0; z-index: var(--z-sticky-nav); display: flex; align-items: stretch; gap: var(--space-xs); background: var(--color-band); padding: 0 max(var(--gutter), calc((100% - var(--container)) / 2 + var(--gutter))); overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--color-band-rule); }
+.tabbar::-webkit-scrollbar { display: none; }
+#customTabs { display: contents; }
+.tab-btn { position: relative; flex: none; min-height: 52px; padding: 0 var(--space-sm); background: none; border: 0; color: var(--color-on-band-muted); font-size: var(--text-sm); font-weight: 500; white-space: nowrap; transition: color var(--dur-micro) var(--ease-out); }
+.tab-btn::after { content: ""; position: absolute; left: var(--space-sm); right: var(--space-sm); bottom: 0; height: 2px; background: var(--color-figure); transform: scaleX(0); transform-origin: left; transition: transform var(--dur-short) var(--ease-out); }
+.tab-btn:hover { color: var(--color-on-band); }
+.tab-btn:active { color: var(--color-figure); }
+.tab-btn:focus-visible { outline-color: var(--color-focus-band); outline-offset: -4px; }
+.tab-btn.active { color: var(--color-on-band); }
+.tab-btn.active::after { transform: scaleX(1); }
+.tab-add { margin-left: auto; color: var(--color-figure); }
 
-  /* Derde thema voor zelf-toegevoegde reizen */
-  .trip-view[data-theme="ocean"]{--ink:#0f1f26;--parchment:#e8f0ee;--warm:#f5faf9;--rust:#2a6b6b;--rust-light:#3f8a8a;--gold:#4a8a5a;--gold-light:#6aae7a;--olive:#2a5a7a;--olive-light:#4a80a8;--stone:#5a6e6a;--border:#c8dcd6;--mid:#1e3a38;}
+/* ── Trip head: title and facts beside the route map ──────────────── */
+.trip-view > header { display: grid; grid-template-columns: minmax(var(--gutter), 1fr) minmax(0, 520px) minmax(0, 560px) minmax(var(--gutter), 1fr); column-gap: var(--gap-columns); background: var(--color-band); color: var(--color-on-band); min-height: 440px; }
+.trip-head-text { grid-column: 2; grid-row: 1; align-self: center; padding: var(--space-2xl) 0; min-width: 0; }
+.trip-view > header:not(:has(.header-map)) .trip-head-text { grid-column: 2 / 4; }
+.trip-view > header h1 { font-size: var(--text-display); color: var(--color-on-band); max-width: 14ch; }
+.trip-when { margin-top: var(--space-md); color: var(--color-on-band-muted); font-size: var(--text-sm); }
+.trip-lede { margin-top: var(--space-md); font-size: var(--text-lg); line-height: 1.45; max-width: 44ch; color: var(--color-on-band); }
+.trip-facts { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-md) var(--space-lg); margin-top: var(--space-xl); padding-top: var(--space-lg); border-top: 1px solid var(--color-band-rule); max-width: 560px; }
+.trip-facts dt { font-size: var(--text-xs); color: var(--color-on-band-muted); }
+.trip-facts dd, .trip-facts li { font-size: var(--text-sm); color: var(--color-on-band); line-height: 1.45; }
+.header-map { grid-column: 3 / 5; grid-row: 1; position: relative; min-height: 440px; background: var(--color-band); }
+.header-map.leaflet-container { font-family: var(--font-body); background: var(--color-band); }
+.header-map .leaflet-control-zoom, .header-map .leaflet-top { display: none; }
+.header-map .leaflet-control-attribution { font-size: var(--text-xs); background: color-mix(in oklab, var(--color-band) 70%, transparent); color: var(--color-on-band-muted); padding: var(--space-3xs) var(--space-xs); }
+.header-map .leaflet-control-attribution a { color: var(--color-on-band); }
 
-  /* Thema voor weekendjes-weg tab */
-  .trip-view[data-theme="weekend"]{--ink:#1c2318;--parchment:#eef1e4;--warm:#f8faf2;--rust:#5c7a3a;--rust-light:#7a9a54;--gold:#b8862a;--gold-light:#d4a84a;--olive:#3a5a2a;--olive-light:#5a8040;--stone:#6a6e5a;--border:#d4dcc0;--mid:#2a3320;}
+/* ── Toolbar: the key and the expand control ──────────────────────── */
+.trip-toolbar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); flex-wrap: wrap; padding-bottom: var(--space-md); border-bottom: 1px solid var(--color-rule); }
+.legend { display: flex; gap: var(--space-lg); flex-wrap: wrap; font-size: var(--text-sm); color: var(--color-muted); }
+.legend-item { display: flex; align-items: center; gap: var(--space-xs); }
+.dot { width: 10px; height: 10px; border-radius: 2px; flex: none; }
+.dot-drive { background: var(--rust); }
+.dot-rest { background: var(--olive); }
+.controls { display: flex; gap: var(--space-xs); flex-wrap: wrap; }
+.ctrl-btn, .notes-save-btn { min-height: 40px; padding: 0 var(--space-md); background: transparent; border: 1px solid var(--color-rule-strong); border-radius: var(--radius-control); color: var(--color-ink); font-size: var(--text-sm); font-weight: 500; transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out); }
+.ctrl-btn:hover, .notes-save-btn:hover { background: var(--color-hover); border-color: var(--color-ink-2); }
+.ctrl-btn:active, .notes-save-btn:active { transform: translateY(1px); }
+.ctrl-btn:disabled, .notes-save-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
-  /* Weekendjes-weg: destination cards */
-  .dest-grid{display:grid;grid-template-columns:1fr;gap:1.1rem;margin-top:1rem;}
-  .dest-weather{margin:.6rem 0;}
-  .wx-title{font-size:.75rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--stone);margin-bottom:.35rem;}
-  .wx-days{display:grid;grid-template-columns:repeat(7,minmax(70px,1fr));gap:.4rem;overflow-x:auto;}
-  .wx-day{background:var(--cream,#f5f0e6);border:1px solid var(--border);border-radius:10px;padding:.4rem .3rem;text-align:center;font-size:.78rem;}
-  .wx-we{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold);}
-  .wx-d{font-weight:700;text-transform:capitalize;}
-  .wx-i{font-size:1.4rem;line-height:1.5;}
-  .wx-t span{color:var(--stone);}
-  .wx-p{font-size:.68rem;color:var(--stone);margin-top:.15rem;white-space:nowrap;}
-  .dest-card{position:relative;background:var(--warm);border:1px solid var(--border);border-radius:14px;padding:1.2rem 1.3rem;box-shadow:0 2px 10px rgba(0,0,0,.06);}
-  .dest-card .dest-del{position:absolute;top:.6rem;right:.7rem;background:none;border:none;color:var(--stone);font-size:1.1rem;cursor:pointer;line-height:1;padding:.2rem .4rem;border-radius:4px;}
-  .dest-card .dest-del:hover{color:var(--rust);background:rgba(0,0,0,.05);}
-  .dest-card .dest-ai-badge{display:inline-block;font-size:.68rem;color:var(--gold);border:1px solid var(--gold);border-radius:10px;padding:.1rem .5rem;margin-bottom:.5rem;}
-  .dest-card h3{margin:0 0 .15rem;font-family:'Playfair Display',serif;font-size:1.25rem;color:var(--ink);}
-  .dest-card .dest-region{font-size:.8rem;color:var(--stone);margin-bottom:.7rem;}
-  .dest-row{display:flex;gap:.55rem;align-items:flex-start;font-size:.88rem;color:var(--mid);line-height:1.4;margin-bottom:.5rem;}
-  .dest-row .dest-icon{flex:0 0 auto;width:1.3rem;text-align:center;}
-  .dest-row strong{color:var(--ink);}
-  .dest-row a{color:var(--rust);text-decoration:underline;}
-  .dest-card .dest-drive{display:inline-block;margin-top:.35rem;background:var(--olive);color:#fff;font-size:.78rem;font-weight:500;padding:.28rem .7rem;border-radius:20px;}
-  .dest-rating{display:inline-block;margin-left:.3rem;font-size:.75rem;font-weight:600;color:var(--gold);white-space:nowrap;}
-  .dest-gmaps{margin-left:.35rem;font-size:.7rem;color:var(--stone);white-space:nowrap;}
-  .dest-grating{color:var(--gold);font-weight:600;}
-  .dest-grating small{font-weight:400;color:var(--stone);}
-  .dest-rating small{font-weight:400;color:var(--stone);}
-  .dest-note{font-size:.78rem;color:var(--stone);margin-top:.8rem;line-height:1.5;}
-  .dest-toggle{display:flex;align-items:center;gap:.35rem;margin-top:.7rem;padding-top:.6rem;border-top:1px solid var(--border);font-size:.78rem;color:var(--stone);cursor:pointer;user-select:none;}
-  .dest-toggle .chevron{font-size:.6rem;transition:transform .2s;}
-  .dest-card.open .dest-toggle .chevron{transform:rotate(180deg);}
-  .dest-map{margin-bottom:.7rem;}
-  .dest-map iframe{width:100%;height:220px;border:0;border-radius:8px;display:block;background:var(--cream,#eee);}
-  .dest-map a{display:inline-block;margin-top:.3rem;font-size:.75rem;color:var(--stone);}
-  .dest-body{display:none;margin-top:.7rem;}
-  .dest-card.open .dest-body{display:block;}
-  .dest-original{font-size:.8rem;color:var(--mid);line-height:1.55;margin-top:.7rem;padding:.7rem .85rem;background:rgba(0,0,0,.03);border-radius:8px;white-space:pre-wrap;word-break:break-word;}
-  .dest-original strong{display:block;color:var(--stone);font-size:.72rem;text-transform:uppercase;letter-spacing:.03em;margin-bottom:.3rem;}
-  .dest-original a{color:var(--rust);text-decoration:underline;word-break:break-all;}
+/* ── Phases and the day ledger ────────────────────────────────────── */
+.phase-header { display: flex; align-items: baseline; gap: var(--space-md); margin: var(--space-2xl) 0 var(--space-sm); }
+.phase-label { font-family: var(--font-display); font-weight: var(--display-weight); font-size: var(--text-2xl); line-height: 1.15; color: var(--color-ink); min-width: 0; overflow-wrap: break-word; }
+.phase-line { flex: 1; height: 1px; background: var(--color-rule); align-self: center; }
+.phase-days { font-size: var(--text-sm); color: var(--color-muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
 
-  /* Tabbar */
-  .tabbar{position:sticky;top:0;z-index:60;display:flex;gap:.4rem;background:#141414;padding:.6rem .8rem;overflow-x:auto;box-shadow:0 2px 10px rgba(0,0,0,.25);}
-  .tab-btn{background:none;border:1px solid rgba(255,255,255,.18);color:#cfc9bd;font-family:'Outfit',sans-serif;font-size:.82rem;padding:.5rem 1rem;border-radius:20px;cursor:pointer;white-space:nowrap;transition:all .2s;}
-  .tab-btn:hover{border-color:rgba(255,255,255,.4);}
-  .tab-btn.active{background:#fff;color:#141414;border-color:#fff;font-weight:500;}
-  .tab-add{font-size:1rem;padding:.5rem .85rem;}
-  .trip-view{display:none;}
-  .trip-view.active{display:block;}
+.day-card { border-top: 1px solid var(--color-rule); transition: background-color var(--dur-micro) var(--ease-out); }
+.day-card:has(+ .phase-header), .day-card:has(+ .totals), .day-card:last-of-type { border-bottom: 1px solid var(--color-rule); }
+.day-card:hover { background: var(--color-hover); }
+.day-card.open { background: var(--color-paper-2); }
+.day-header { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr) auto; align-items: center; gap: var(--space-md); padding: var(--space-md) var(--space-sm); cursor: pointer; user-select: none; border-radius: var(--radius-control); }
+.day-header:focus-visible { outline-offset: -2px; }
+.day-num { font-family: var(--font-display); font-size: var(--text-3xl); line-height: 1; color: var(--color-ink-2); font-variant-numeric: tabular-nums lining-nums; }
+.day-card.is-drive .day-num { color: var(--rust); }
+.day-card.is-rest .day-num { color: var(--olive); }
+.day-num { white-space: nowrap; }
+.day-title { font-weight: 500; font-size: var(--text-md); color: var(--color-ink); line-height: 1.35; }
+.day-sub { font-size: var(--text-sm); color: var(--color-muted); margin-top: var(--space-2xs); }
+.day-right { display: grid; justify-items: end; gap: var(--space-3xs); text-align: right; }
+.day-km { font-weight: 500; color: var(--color-ink); font-size: var(--text-md); font-variant-numeric: tabular-nums; }
+.day-type { font-size: var(--text-xs); color: var(--color-muted); }
+.chevron { font-size: 0; width: 10px; height: 10px; margin-top: var(--space-2xs); border-right: 1.5px solid var(--color-muted); border-bottom: 1.5px solid var(--color-muted); transform: rotate(45deg) translate(-2px, -2px); transition: transform var(--dur-short) var(--ease-out); }
+.day-card.open .chevron, .dest-card.open .dest-toggle .chevron { transform: rotate(225deg); }
+.day-body { display: none; padding: 0 var(--space-sm) var(--space-xl) calc(5.5rem + var(--space-md) + var(--space-sm)); }
+.day-body.open { display: block; }
+.day-body p { font-size: var(--text-md); color: var(--color-ink-2); margin-top: var(--space-sm); line-height: 1.7; max-width: 68ch; }
+.day-map-wrap { margin-top: var(--space-xs); height: 220px; max-width: 68ch; overflow: hidden; border-radius: var(--radius-card); background: var(--color-rule); position: relative; border: 1px solid var(--color-rule); }
+.day-map-wrap iframe { width: 100%; height: 100%; border: 0; display: block; }
+.day-map-wrap::after { content: "© OpenStreetMap"; position: absolute; bottom: var(--space-2xs); right: var(--space-xs); font-size: var(--text-xs); color: var(--color-ink-2); background: color-mix(in oklab, var(--color-paper-2) 80%, transparent); padding: 0 var(--space-2xs); pointer-events: none; }
 
-  /* Nieuwe reis form */
-  .form-row{margin-top:.9rem;}
-  .form-row label{display:block;font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;color:var(--stone,#7a6a55);margin-bottom:.3rem;}
-  .form-row input[type=text], .form-row input[type=password], .form-row select{width:100%;padding:.6rem .7rem;border:1px solid #ddd0b8;border-radius:3px;font-family:'Outfit',sans-serif;font-size:.87rem;color:#1a1410 !important;background-color:#faf6ee !important;opacity:1 !important;}
-  .tip-panel .panel-title, .tip-panel .panel-sub, .tip-panel .panel-status, .tip-panel label, .tip-panel .radio-group label{color:#1a1410 !important;}
-  .radio-group{display:flex;gap:1.2rem;font-size:.85rem;}
-  .radio-group label{display:flex;align-items:center;gap:.4rem;text-transform:none;letter-spacing:0;font-size:.85rem;margin:0;}
+/* Tags */
+.tags { display: flex; flex-wrap: wrap; gap: var(--space-xs); margin-top: var(--space-md); max-width: 68ch; }
+.tag { --tone: var(--tone-muted); display: inline-flex; align-items: center; min-height: 26px; font-size: var(--text-xs); font-weight: 500; padding: 0 var(--space-sm); border-radius: var(--radius-pill); color: var(--tone); border: 1px solid color-mix(in oklab, var(--tone) 35%, transparent); background: color-mix(in oklab, var(--tone) 6%, transparent); }
+.tag-hond, .tag-natuur, .tag-juni { --tone: var(--tone-olive); }
+.tag-camper, .tag-warn { --tone: var(--tone-rust); }
+.tag-oktober, .tag-scenic { --tone: var(--tone-gold); }
+.tag-wandel { --tone: var(--tone-sky); }
+.tag-ferry { --tone: var(--tone-teal); }
+.tag-puglia, .tag-stad { --tone: var(--tone-plum); }
+.tag-rust { --tone: var(--tone-muted); }
 
+/* Notes inside a day: one quiet box, the label carries the kind */
+.info-box { --tone: var(--tone-gold); margin-top: var(--space-sm); max-width: 68ch; padding: var(--space-sm) var(--space-md); font-size: var(--text-sm); line-height: 1.6; color: var(--color-ink-2); background: var(--color-paper-2); border: 1px solid var(--color-rule); border-radius: var(--radius-card); }
+.day-card.open .info-box { background: var(--color-paper); }
+.info-box > strong:first-child { display: block; margin-bottom: var(--space-3xs); color: var(--tone); font-weight: 500; }
+.info-box > strong:first-child + br { display: none; }
+.box-tip, .box-scenic, .box-juni { --tone: var(--tone-gold); }
+.box-camper, .box-natuur, .box-park { --tone: var(--tone-olive); }
+.box-warn { --tone: var(--tone-rust); }
+.box-hike, .box-community { --tone: var(--tone-sky); }
+.box-puglia { --tone: var(--tone-plum); }
+.park-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: var(--space-xs) var(--space-md); margin-top: var(--space-sm); padding-top: var(--space-sm); border-top: 1px solid var(--color-rule); font-size: var(--text-sm); color: var(--color-ink); }
+.park-facts div span { display: block; font-size: var(--text-xs); color: var(--color-muted); }
+
+/* Community tips and personal notes */
+.ai-tips-label, .notes-label { font-size: var(--text-sm); font-weight: 500; color: var(--color-muted); margin-top: var(--space-lg); margin-bottom: var(--space-2xs); display: none; }
+.notes-label { display: block; }
+.ai-tip-box { position: relative; margin-top: var(--space-xs); max-width: 68ch; padding: var(--space-sm) var(--space-2xl) var(--space-sm) var(--space-md); background: var(--color-paper); border: 1px solid var(--color-rule); border-radius: var(--radius-card); }
+.ai-tip-title { font-size: var(--text-sm); font-weight: 500; color: var(--tone-olive); margin-bottom: var(--space-3xs); }
+.ai-tip-content { font-size: var(--text-sm); color: var(--color-ink-2); line-height: 1.6; }
+.ai-tip-meta { display: block; margin-top: var(--space-2xs); font-size: var(--text-xs); color: var(--color-muted); }
+.ai-tip-del, .dest-card .dest-del, .panel-close { display: grid; place-items: center; width: 36px; height: 36px; background: none; border: 0; border-radius: var(--radius-control); color: var(--color-muted); font-size: var(--text-lg); line-height: 1; transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out); }
+.ai-tip-del { position: absolute; top: var(--space-2xs); right: var(--space-2xs); }
+.ai-tip-del:hover, .dest-card .dest-del:hover, .panel-close:hover { background: var(--color-hover); color: var(--color-drive); }
+.ai-tip-del:active, .dest-card .dest-del:active, .panel-close:active { transform: scale(0.94); }
+.notes-section { margin-top: var(--space-lg); max-width: 68ch; }
+.notes-textarea { width: 100%; min-height: 88px; padding: var(--space-sm); background: var(--color-paper); border: 1px solid var(--color-rule-strong); border-radius: var(--radius-control); font-size: var(--text-sm); color: var(--color-ink); line-height: 1.6; resize: vertical; transition: border-color var(--dur-micro) var(--ease-out); }
+.notes-textarea:hover { border-color: var(--color-ink-2); }
+.notes-textarea:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 1px; border-color: var(--color-focus); }
+.notes-textarea::placeholder { color: var(--color-muted); }
+.notes-save-row { display: flex; justify-content: flex-end; align-items: center; gap: var(--space-sm); margin-top: var(--space-xs); }
+.notes-saved-msg { font-size: var(--text-sm); color: var(--tone-olive); opacity: 0; transition: opacity var(--dur-short) var(--ease-out); }
+.notes-saved-msg.show { opacity: 1; }
+
+/* ── Totals band ──────────────────────────────────────────────────── */
+.totals { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: var(--space-lg) 0; margin-top: var(--space-2xl); padding: var(--space-xl) var(--space-lg); background: var(--color-band); color: var(--color-on-band); border-radius: var(--radius-card); }
+.total-item { padding: 0 var(--space-lg); border-left: 1px solid var(--color-band-rule); }
+.total-val { font-family: var(--font-display); font-size: var(--text-3xl); line-height: 1; color: var(--color-figure); font-variant-numeric: tabular-nums lining-nums; }
+.total-lbl { margin-top: var(--space-xs); font-size: var(--text-sm); color: var(--color-on-band-muted); }
+
+/* ── Weekend destinations ─────────────────────────────────────────── */
+.dest-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-lg); margin-top: var(--space-lg); align-items: start; }
+.dest-card { position: relative; display: flex; flex-direction: column; padding: var(--space-lg); background: var(--color-paper-2); border: 1px solid var(--color-rule); border-radius: var(--radius-card); }
+.dest-card .dest-del { position: absolute; top: var(--space-xs); right: var(--space-xs); }
+.dest-card .dest-ai-badge { align-self: flex-start; margin-bottom: var(--space-xs); font-size: var(--text-xs); font-weight: 500; color: var(--tone-gold); border: 1px solid color-mix(in oklab, var(--tone-gold) 40%, transparent); border-radius: var(--radius-pill); padding: 0 var(--space-xs); }
+.dest-card h3 { font-size: var(--text-2xl); color: var(--color-ink); padding-right: var(--space-xl); }
+.dest-card .dest-region { margin: var(--space-2xs) 0 var(--space-md); font-size: var(--text-sm); color: var(--color-muted); }
+.dest-row { padding: var(--space-xs) 0; border-top: 1px solid var(--color-rule); font-size: var(--text-sm); color: var(--color-ink-2); line-height: 1.5; }
+.dest-row .dest-icon { display: none; }
+.dest-row strong { display: block; font-size: var(--text-xs); font-weight: 500; color: var(--color-muted); }
+.dest-row a { color: var(--color-ink); }
+.dest-row a:hover { color: var(--color-drive); }
+.dest-card .dest-drive { order: -1; align-self: flex-start; margin: 0 0 var(--space-sm); font-size: var(--text-sm); font-weight: 500; color: var(--color-on-accent); background: var(--color-accent); padding: var(--space-3xs) var(--space-sm); border-radius: var(--radius-pill); font-variant-numeric: tabular-nums; }
+.dest-rating, .dest-gmaps { margin-left: var(--space-xs); font-size: var(--text-xs); font-weight: 500; color: var(--tone-gold); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.dest-row a.dest-gmaps { color: var(--color-muted); }
+.dest-row a.dest-grating { color: var(--tone-gold); }
+.dest-rating small, .dest-grating small { font-weight: 400; color: var(--color-muted); }
+.dest-note { margin-top: var(--space-xl); font-size: var(--text-sm); color: var(--color-muted); line-height: 1.55; max-width: 68ch; }
+.dest-toggle { display: flex; align-items: center; gap: var(--space-xs); width: 100%; min-height: 40px; margin-top: var(--space-sm); padding: 0; background: none; border: 0; border-top: 1px solid var(--color-rule); font-size: var(--text-sm); font-weight: 500; color: var(--color-ink); text-align: left; }
+.dest-toggle:hover { color: var(--color-drive); }
+.dest-toggle:active { transform: translateY(1px); }
+.dest-toggle .chevron { margin: 0 var(--space-2xs) var(--space-2xs) var(--space-3xs); }
+.dest-body { display: none; margin-top: var(--space-xs); }
+.dest-card.open .dest-body { display: block; }
+.dest-map { margin-bottom: var(--space-sm); }
+.dest-map iframe { width: 100%; height: 220px; border: 0; border-radius: var(--radius-card); display: block; background: var(--color-rule); }
+.dest-map a { display: inline-block; margin-top: var(--space-xs); font-size: var(--text-sm); color: var(--color-ink); }
+.dest-original { margin-top: var(--space-sm); padding: var(--space-sm) var(--space-md); font-size: var(--text-sm); color: var(--color-ink-2); line-height: 1.55; background: var(--color-paper); border: 1px solid var(--color-rule); border-radius: var(--radius-card); white-space: pre-wrap; word-break: break-word; }
+.dest-original strong { display: block; margin-bottom: var(--space-2xs); font-size: var(--text-xs); font-weight: 500; color: var(--color-muted); }
+.dest-original a { color: var(--color-drive); word-break: break-all; }
+
+/* Weather strip */
+.dest-weather { margin: var(--space-sm) 0; }
+.wx-title { margin-bottom: var(--space-xs); font-size: var(--text-xs); font-weight: 500; color: var(--color-muted); }
+.wx-title small { font-weight: 400; }
+.wx-days { display: grid; grid-template-columns: repeat(7, minmax(56px, 1fr)); gap: var(--space-2xs); overflow-x: auto; }
+.wx-day { display: grid; justify-items: center; gap: var(--space-3xs); padding: var(--space-xs) var(--space-2xs); background: var(--color-paper); border: 1px solid var(--color-rule); border-radius: var(--radius-control); font-size: var(--text-xs); text-align: center; font-variant-numeric: tabular-nums; }
+.wx-we { border-color: var(--tone-gold); }
+.wx-d { font-weight: 500; color: var(--color-ink); }
+.wx-i { color: var(--color-ink-2); }
+.wx-ico { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.wx-t b { font-weight: 500; color: var(--color-ink); }
+.wx-t span, .wx-p { color: var(--color-muted); }
+.wx-p { white-space: nowrap; }
+
+/* ── Floating action and the sheets ───────────────────────────────── */
+.fab { position: fixed; bottom: var(--space-lg); right: var(--space-lg); z-index: var(--z-fab); min-height: 48px; padding: 0 var(--space-lg); background: var(--color-accent); color: var(--color-on-accent); border: 0; border-radius: var(--radius-pill); font-size: var(--text-sm); font-weight: 500; box-shadow: 0 6px 24px var(--color-shadow); transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out); }
+.fab:hover { background: var(--color-accent-hover); }
+.fab:active { transform: translateY(1px); }
+.fab:focus-visible { outline-offset: 3px; }
+.overlay { position: fixed; inset: 0; z-index: var(--z-overlay); background: var(--color-scrim); opacity: 0; visibility: hidden; transition: opacity var(--dur-short) var(--ease-out), visibility 0s linear var(--dur-short); }
+.overlay.open { opacity: 1; visibility: visible; transition: opacity var(--dur-short) var(--ease-out); }
+.tip-panel { position: fixed; left: 50%; bottom: 0; z-index: var(--z-modal); width: min(100%, 600px); max-height: 86vh; overflow-y: auto; padding: var(--space-lg) var(--space-lg) var(--space-xl); background: var(--color-paper-2); color: var(--color-ink); border-radius: var(--radius-card) var(--radius-card) 0 0; box-shadow: 0 -8px 32px var(--color-shadow); transform: translate(-50%, 100%); visibility: hidden; transition: transform var(--dur-short) var(--ease-out), visibility 0s linear var(--dur-short); }
+.tip-panel.open { transform: translate(-50%, 0); visibility: visible; transition: transform var(--dur-short) var(--ease-out); }
+.panel-hdr { display: flex; justify-content: space-between; align-items: center; gap: var(--space-md); margin-bottom: var(--space-xs); }
+.panel-title { font-family: var(--font-display); font-weight: var(--display-weight); font-size: var(--text-2xl); line-height: 1.15; color: var(--color-ink); }
+.panel-sub { margin-bottom: var(--space-md); font-size: var(--text-sm); color: var(--color-muted); line-height: 1.55; }
+.panel-input, .form-row input[type=text], .form-row input[type=password] { display: block; width: 100%; min-height: 44px; padding: var(--space-xs) var(--space-sm); background: var(--color-paper); border: 1px solid var(--color-rule-strong); border-radius: var(--radius-control); font-size: var(--text-md); color: var(--color-ink); line-height: 1.5; transition: border-color var(--dur-micro) var(--ease-out); }
+textarea.panel-input { min-height: 96px; resize: vertical; }
+.panel-input + .panel-input { margin-top: var(--space-sm); }
+.panel-input:hover, .form-row input:hover { border-color: var(--color-ink-2); }
+.panel-input:focus-visible, .form-row input:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 1px; border-color: var(--color-focus); }
+.panel-input::placeholder, .form-row input::placeholder { color: var(--color-muted); }
+.panel-row { display: flex; justify-content: space-between; align-items: center; gap: var(--space-md); margin-top: var(--space-md); }
+.panel-status { flex: 1; font-size: var(--text-sm); color: var(--color-ink-2); line-height: 1.4; }
+.panel-btn { flex: none; min-height: 44px; padding: 0 var(--space-lg); background: var(--color-accent); color: var(--color-on-accent); border: 0; border-radius: var(--radius-control); font-size: var(--text-sm); font-weight: 500; white-space: nowrap; transition: background-color var(--dur-micro) var(--ease-out); }
+.panel-btn:hover:not(:disabled) { background: var(--color-accent-hover); }
+.panel-btn:active:not(:disabled) { transform: translateY(1px); }
+.panel-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.preview-banner { display: none; margin-bottom: var(--space-lg); padding: var(--space-sm) var(--space-md); font-size: var(--text-sm); color: var(--color-ink-2); background: var(--color-paper-2); border: 1px solid var(--tone-gold); border-radius: var(--radius-card); line-height: 1.5; }
+.preview-banner.show { display: block; }
+.form-row { margin-top: var(--space-md); }
+.form-row > label { display: block; margin-bottom: var(--space-2xs); font-size: var(--text-sm); font-weight: 500; color: var(--color-ink); }
+.radio-group { display: flex; gap: var(--space-lg); font-size: var(--text-md); }
+.radio-group label { display: flex; align-items: center; gap: var(--space-xs); min-height: 40px; cursor: pointer; }
+.radio-group input { width: 18px; height: 18px; accent-color: var(--color-accent); }
+
+/* ── Narrow screens ───────────────────────────────────────────────── */
+@media (max-width: 60rem) {
+  :root { --gutter: 24px; --text-display: 2.488rem; }
+  .trip-view > header { grid-template-columns: var(--gutter) minmax(0, 1fr) var(--gutter); min-height: 0; }
+  .header-map { grid-column: 1 / -1; grid-row: 1; min-height: 240px; }
+  .trip-head-text, .trip-view > header:not(:has(.header-map)) .trip-head-text { grid-column: 2; grid-row: 2; padding: var(--space-xl) 0; }
+  .trip-view > header:not(:has(.header-map)) .trip-head-text { grid-row: 1; }
+  .dest-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 40rem) {
+  :root { --gutter: 16px; --text-display: 2.074rem; }
+  .container { padding-top: var(--space-lg); }
+  .trip-facts { grid-template-columns: minmax(0, 1fr); }
+  .day-header { gap: var(--space-sm); padding: var(--space-sm) var(--space-2xs); }
+  .day-header { grid-template-columns: 3.75rem minmax(0, 1fr) auto; }
+  .day-num { font-size: var(--text-xl); }
+  .tab-add-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .tab-add { font-size: var(--text-lg); padding: 0 var(--space-md); }
+  .trip-view { padding-bottom: 72px; }
+  .header-map { min-height: 260px; }
+  .day-body { padding: 0 var(--space-2xs) var(--space-lg); }
+  .totals { padding: var(--space-lg) var(--space-xs); }
+  .total-item { padding: 0 var(--space-md); }
+  .tip-panel { padding: var(--space-md) var(--space-md) var(--space-lg); }
+  .panel-row { flex-wrap: wrap; }
+  .fab { bottom: var(--space-md); right: var(--space-md); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; transition-delay: 0s !important; scroll-behavior: auto !important; }
+}
 </style>
 </head>
 <body>
 
-<nav class="tabbar" id="tabbar">
-  <button class="tab-btn active" data-tab="italy" onclick="switchTab('italy')">🇮🇹 Italië</button>
-  <button class="tab-btn" data-tab="england" onclick="switchTab('england')">🇬🇧 Engeland</button>
-  <button class="tab-btn" data-tab="weekend" onclick="switchTab('weekend')">🏕️ Weekendjes weg</button>
+<nav class="tabbar" id="tabbar" aria-label="Reizen">
+  <button class="tab-btn active" data-tab="italy" onclick="switchTab('italy')">Italië</button>
+  <button class="tab-btn" data-tab="england" onclick="switchTab('england')">Engeland</button>
+  <button class="tab-btn" data-tab="weekend" onclick="switchTab('weekend')">Weekendjes weg</button>
   <span id="customTabs"></span>
-  <button class="tab-btn tab-add" onclick="openNewTripPanel()" title="Nieuwe reis toevoegen">＋</button>
+  <button class="tab-btn tab-add" onclick="openNewTripPanel()" title="Nieuwe reis toevoegen">+<span class="tab-add-label"> Nieuwe reis</span></button>
 </nav>
 
 <div class="trip-view active" data-trip="italy" data-theme="italy">
 <header>
-  <div class="header-label">Camperreis · Oktober 2025 · Natuur-editie</div>
-  <h1>Dordrecht <em>naar</em><br>Puglia</h1>
-  <div class="header-divider"></div>
-  <p class="header-meta">31 dagen · Geen grote steden · Dolomieten → Toscane → Amalfi → Puglia · Met hond</p>
+  <div class="trip-head-text">
+    <h1>Dordrecht naar<br>Puglia</h1>
+    <p class="trip-lede">Snelle heen, meer tijd in Italië. Eindpunt Salento, de hak van de laars.</p>
+    <dl class="trip-facts">
+      <div><dt>Wanneer</dt><dd>Oktober 2025, natuur-editie</dd></div>
+      <div><dt>Duur</dt><dd>31 dagen</dd></div>
+      <div><dt>Route</dt><dd>Dolomieten → Toscane → Amalfi → Puglia</dd></div>
+      <div><dt>Afstand</dt><dd>~5.200 km totaal</dd></div>
+      <div><dt>Camper</dt><dd>6m lang, 2,52m hoog</dd></div>
+      <div><dt>Hond</dt><dd>Met hond, hondvriendelijk</dd></div>
+      <div><dt>Onderweg</dt><dd>10–24°C</dd></div>
+      <div><dt>Steden</dt><dd>Geen grote steden</dd></div>
+    </dl>
+  </div>
 </header>
-<div class="oktober-bar">🌿 Snelle heen · Meer tijd in Italië · Eindpunt Salento — de hak van de laars</div>
-<div class="specs-bar">
-  <span>🚐 6m lang · 2,52m hoog</span>
-  <span>🐕 Hondvriendelijk</span>
-  <span>📅 31 dagen · Oktober</span>
-  <span>🛣️ ~5.200 km totaal</span>
-  <span>🌡️ 10–24°C onderweg</span>
-</div>
 
 <div class="container">
-  <div class="controls"><button class="ctrl-btn" onclick="toggleAll(this)">Alles uitklappen</button></div>
-  <div class="legend">
-    <div class="legend-item"><div class="dot dot-drive"></div> Rijdag</div>
-    <div class="legend-item"><div class="dot dot-rest"></div> Rustdag / verblijf</div>
+  <div class="trip-toolbar">
+    <div class="legend">
+      <div class="legend-item"><div class="dot dot-drive"></div> Rijdag</div>
+      <div class="legend-item"><div class="dot dot-rest"></div> Rustdag / verblijf</div>
+    </div>
+    <div class="controls"><button class="ctrl-btn" onclick="toggleAll(this)">Alles uitklappen</button></div>
   </div>
 
   <!-- FASE 1 -->
   <div class="phase-header"><span class="phase-label">Fase 1 — Snelle heen</span><div class="phase-line"></div><span class="phase-days">Dag 1–2</span></div>
 
-  <div class="day-card" data-day-id="dag-01" onclick="toggle(this, event)">
+  <div class="day-card is-drive" data-day-id="dag-01" onclick="toggle(this, event)">
     <div class="day-header">
       <div class="day-num">01</div>
-      <div><div class="day-title">🔴 Dordrecht → Innsbruck</div><div class="day-sub">Via België · Duitsland · Tirol</div></div>
+      <div><div class="day-title">Dordrecht → Innsbruck</div><div class="day-sub">Via België, Duitsland, Tirol</div></div>
       <div class="day-right"><div class="day-km">~750 km</div><div class="day-type">±8 uur</div><div class="chevron">▼</div></div>
     </div>
     <div class="day-body">
       <p>Langste rijdag van de reis maar volledig snelweg. Via A16 door België, E40/A3 richting Keulen, dan A61 en A8 naar München, vervolgens de A93 zuidwaarts door het Inn-dal naar Innsbruck. Vroeg vertrekken — plan een pauze bij Keulen of München.</p>
       <div class="tags"><span class="tag tag-camper">Volledig snelweg</span><span class="tag tag-warn">Lange dag ~8u</span><span class="tag tag-camper">Vignette Oostenrijk</span><span class="tag tag-scenic">Brennerpas optie</span></div>
       <div class="box-tip info-box"><strong>Tip:</strong> Tank in België (goedkoopst). Koop Oostenrijkse vignette digitaal via ASFINAG.at vóór vertrek. Pauze nemen bij Keulen of München — laad de hond ook even uit.</div>
-      <div class="box-scenic info-box"><strong>✨ Scenic optie:</strong> Op het laatste stuk kun je via de oude SS12 over de Brennerpas rijden in plaats van de A22-tunnel — door Sterzing/Vipiteno, met uitzicht op de Stubaier Alpen. ~30 min langzamer maar spectaculair en breed genoeg voor 6m.</div>
+      <div class="box-scenic info-box"><strong>Scenic optie:</strong> Op het laatste stuk kun je via de oude SS12 over de Brennerpas rijden in plaats van de A22-tunnel — door Sterzing/Vipiteno, met uitzicht op de Stubaier Alpen. ~30 min langzamer maar spectaculair en breed genoeg voor 6m.</div>
       <div class="box-camper info-box"><strong>Camperplaats:</strong> Camping Natterer See (~8km buiten Innsbruck centrum) — geen hoogte/lengtebeperkingen, bus naar centrum.</div>
     </div>
   </div>
 
-  <div class="day-card" data-day-id="dag-02" onclick="toggle(this, event)">
+  <div class="day-card is-drive" data-day-id="dag-02" onclick="toggle(this, event)">
     <div class="day-header">
       <div class="day-num">02</div>
-      <div><div class="day-title">🔴 Innsbruck → Pragser Wildsee</div><div class="day-sub">Dolomieten · Zuid-Tirol · Aankomst!</div></div>
+      <div><div class="day-title">Innsbruck → Pragser Wildsee</div><div class="day-sub">Dolomieten, Zuid-Tirol, Aankomst!</div></div>
       <div class="day-right"><div class="day-km">~200 km</div><div class="day-type">±2,5 uur</div><div class="chevron">▼</div></div>
     </div>
     <div class="day-body">
@@ -349,24 +400,24 @@
   <!-- FASE 2 -->
   <div class="phase-header"><span class="phase-label">Fase 2 — Dolomieten</span><div class="phase-line"></div><span class="phase-days">Dag 3–6</span></div>
 
-  <div class="day-card" data-day-id="dag-03" onclick="toggle(this, event)">
+  <div class="day-card is-rest" data-day-id="dag-03" onclick="toggle(this, event)">
     <div class="day-header">
       <div class="day-num">03</div>
-      <div><div class="day-title">🟢 Tre Cime di Lavaredo</div><div class="day-sub">Grote rondwandeling · 9,5km · 550hm</div></div>
+      <div><div class="day-title">Tre Cime di Lavaredo</div><div class="day-sub">Grote rondwandeling, 9,5km, 550hm</div></div>
       <div class="day-right"><div class="day-km">— km</div><div class="day-type">Wandeldag</div><div class="chevron">▼</div></div>
     </div>
     <div class="day-body">
       <p>De Große Umrundung (~9,5km, 550hm) is in oktober op zijn absolute best — bijna niemand, heldere lucht, kans op besneeuwde toppen op de achtergrond. Jouw camper (6m) mag de tolweg op. Honden toegestaan op alle paden.</p>
-      <div class="tags"><span class="tag tag-wandel">9,5km · 550hm</span><span class="tag tag-hond">Hond welkom</span><span class="tag tag-oktober">Geen drukte</span><span class="tag tag-camper">Tolweg ~€30</span><span class="tag tag-scenic">Passo Giau/Falzarego</span></div>
+      <div class="tags"><span class="tag tag-wandel">9,5km, 550hm</span><span class="tag tag-hond">Hond welkom</span><span class="tag tag-oktober">Geen drukte</span><span class="tag tag-camper">Tolweg ~€30</span><span class="tag tag-scenic">Passo Giau/Falzarego</span></div>
       <div class="box-warn info-box"><strong>Oktober:</strong> De tolweg sluit doorgaans half oktober — check rifugioauronzo.it. Neem warme kleding: op de top kan het 0°C zijn met wind.</div>
-      <div class="box-scenic info-box"><strong>✨ Scenic optie:</strong> Rij vanuit Toblach via Cortina en neem de Passo Giau en/of Passo Falzarego naar Tre Cime — een omweg van ~1 uur, maar de haarspeldbochten met uitzicht op de Tofane en Marmolada worden vaak de mooiste pas van de Dolomieten genoemd. Brede bochten, geen probleem voor 6m.</div>
+      <div class="box-scenic info-box"><strong>Scenic optie:</strong> Rij vanuit Toblach via Cortina en neem de Passo Giau en/of Passo Falzarego naar Tre Cime — een omweg van ~1 uur, maar de haarspeldbochten met uitzicht op de Tofane en Marmolada worden vaak de mooiste pas van de Dolomieten genoemd. Brede bochten, geen probleem voor 6m.</div>
     </div>
   </div>
 
-  <div class="day-card" data-day-id="dag-04-05" onclick="toggle(this, event)">
+  <div class="day-card is-rest" data-day-id="dag-04-05" onclick="toggle(this, event)">
     <div class="day-header">
       <div class="day-num">04–05</div>
-      <div><div class="day-title">🟢 Fanes-Sennes NP — 2 nachten</div><div class="day-sub">Alta Badia · Wilde hoogvlaktes · 2.100m</div></div>
+      <div><div class="day-title">Fanes-Sennes NP — 2 nachten</div><div class="day-sub">Alta Badia, Wilde hoogvlaktes, 2.100m</div></div>
       <div class="day-right"><div class="day-km">~50 km</div><div class="day-type">Verblijf</div><div class="chevron">▼</div></div>
     </div>
     <div class="day-body">
@@ -376,10 +427,10 @@
     </div>
   </div>
 
-  <div class="day-card" data-day-id="dag-06" onclick="toggle(this, event)">
+  <div class="day-card is-drive" data-day-id="dag-06" onclick="toggle(this, event)">
     <div class="day-header">
       <div class="day-num">06</div>
-      <div><div class="day-title">🔴 Dolomieten → Val d'Orcia</div><div class="day-sub">Via A22 · Lange rijdag richting Toscane</div></div>
+      <div><div class="day-title">Dolomieten → Val d'Orcia</div><div class="day-sub">Via A22, Lange rijdag richting Toscane</div></div>
       <div class="day-right"><div class="day-km">~500 km</div><div class="day-type">±5,5 uur</div><div class="chevron">▼</div></div>
     </div>
     <div class="day-body">
@@ -392,24 +443,24 @@
   <!-- FASE 3 -->
   <div class="phase-header"><span class="phase-label">Fase 3 — Toscane Natuur</span><div class="phase-line"></div><span class="phase-days">Dag 7–13</span></div>
 
-  <div class="day-card" data-day-id="dag-07-08" onclick="toggle(this, event)">
+  <div class="day-card is-rest" data-day-id="dag-07-08" onclick="toggle(this, event)">
     <div class="day-header">
       <div class="day-num">07–08</div>
-      <div><div class="day-title">🟢 Val d'Orcia — 2 nachten</div><div class="day-sub">Crete Senesi · Cappella Vitaleta</div></div>
+      <div><div class="day-title">Val d'Orcia — 2 nachten</div><div class="day-sub">Crete Senesi, Cappella Vitaleta</div></div>
       <div class="day-right"><div class="day-km">— km</div><div class="day-type">Verblijf</div><div class="chevron">▼</div></div>
     </div>
     <div class="day-body">
       <p>Dag 7: rust na de lange rijdag. Dag 8: wandeling door de Crete Senesi — eindeloze golvende heuvels, geen toerist in zicht. Oktober: goudbruin en zacht herfstlicht. Hond mag vrij lopen op de landweggetjes.</p>
       <div class="tags"><span class="tag tag-natuur">Crete Senesi</span><span class="tag tag-wandel">Heuvelwandeling</span><span class="tag tag-hond">Vrij lopen</span><span class="tag tag-oktober">Gouden licht</span><span class="tag tag-scenic">Via Cassia (SR2)</span></div>
       <div class="box-tip info-box"><strong>Must-do:</strong> Zonsondergang bij de Cappella della Madonna di Vitaleta — in oktober helemaal leeg. Onvergetelijk.</div>
-      <div class="box-scenic info-box"><strong>✨ Scenic optie:</strong> Rij bewust de oude SR2 (Via Cassia) door het Val d'Orcia in plaats van de snellere SS223 — de weg slingert direct tussen de iconische cipressenlanen door, exact de beelden die je van Toscane kent. Geen extra tijd nodig, alleen een andere afslag.</div>
+      <div class="box-scenic info-box"><strong>Scenic optie:</strong> Rij bewust de oude SR2 (Via Cassia) door het Val d'Orcia in plaats van de snellere SS223 — de weg slingert direct tussen de iconische cipressenlanen door, exact de beelden die je van Toscane kent. Geen extra tijd nodig, alleen een andere afslag.</div>
     </div>
   </div>
 
-  <div class="day-card" data-day-id="dag-09-10" onclick="toggle(this, event)">
+  <div class="day-card is-rest" data-day-id="dag-09-10" onclick="toggle(this, event)">
     <div class="day-header">
       <div class="day-num">09–10</div>
-      <div><div class="day-title">🟢 Monte Amiata — 2 nachten</div><div class="day-sub">Vulkaan · Kastanjebossen · Saturnia</div></div>
+      <div><div class="day-title">Monte Amiata — 2 nachten</div><div class="day-sub">Vulkaan, Kastanjebossen, Saturnia</div></div>
       <div class="day-right"><div class="day-km">~50 km</div><div class="day-type">Verblijf</div><div class="chevron">▼</div></div>
     </div>
     <div class="day-body">
@@ -418,10 +469,10 @@
     </div>
   </div>
 
-  <div class="day-card" data-day-id="dag-11-12" onclick="toggle(this, event)">
+  <div class="day-card is-rest" data-day-id="dag-11-12" onclick="toggle(this, event)">
     <div class="day-header">
       <div class="day-num">11–12</div>
-      <div><div class="day-title">🟢 Maremma NP — 2 nachten</div><div class="day-sub">Uccellina · Wilde paarden · Ongerepte kust</div></div>
+      <div><div class="day-title">Maremma NP — 2 nachten</div><div class="day-sub">Uccellina, Wilde paarden, Ongerepte kust</div></div>
       <div class="day-right"><div class="day-km">~90 km</div><div class="day-type">Verblijf</div><div class="chevron">▼</div></div>
     </div>
     <div class="day-body">
@@ -431,39 +482,39 @@
     </div>
   </div>
 
-  <div class="day-card" data-day-id="dag-13" onclick="toggle(this, event)">
+  <div class="day-card is-drive" data-day-id="dag-13" onclick="toggle(this, event)">
     <div class="day-header">
       <div class="day-num">13</div>
-      <div><div class="day-title">🔴 Maremma → Cilento</div><div class="day-sub">Via de kust · A1 southbound</div></div>
+      <div><div class="day-title">Maremma → Cilento</div><div class="day-sub">Via de kust, A1 southbound</div></div>
       <div class="day-right"><div class="day-km">~350 km</div><div class="day-type">±4 uur</div><div class="chevron">▼</div></div>
     </div>
     <div class="day-body">
       <p>Via de kustweg (SS1 Via Aurelia) en dan de A1 southbound richting Napels. Afslag Vallo della Lucania naar het Cilento. De overgang van Toscane naar Campania is merkbaar — het landschap wordt droger, de kust wilder.</p>
       <div class="tags"><span class="tag tag-camper">A1 southbound</span><span class="tag tag-natuur">Kustlandschap</span><span class="tag tag-scenic">SS1 Via Aurelia</span></div>
       <div class="box-camper info-box"><strong>Camperplaats:</strong> Agriturismo Il Frantoio (Castelcivita) of Area Sosta Palinuro — rustig, hondvriendelijk.</div>
-      <div class="box-scenic info-box"><strong>✨ Scenic optie:</strong> Verlaat de A1 niet meteen — rij eerst de SS1 Via Aurelia southward vanaf Castiglione della Pescaia tot Talamone. Deze kustweg loopt direct langs de Tyrrheense Zee met uitzicht op het eiland Giglio, veel mooier dan de snelweg verderop. Sluit daarna aan op de A1 bij Grosseto.</div>
+      <div class="box-scenic info-box"><strong>Scenic optie:</strong> Verlaat de A1 niet meteen — rij eerst de SS1 Via Aurelia southward vanaf Castiglione della Pescaia tot Talamone. Deze kustweg loopt direct langs de Tyrrheense Zee met uitzicht op het eiland Giglio, veel mooier dan de snelweg verderop. Sluit daarna aan op de A1 bij Grosseto.</div>
     </div>
   </div>
 
   <!-- FASE 4 -->
   <div class="phase-header"><span class="phase-label">Fase 4 — Cilento, Vesuvius & Amalfi</span><div class="phase-line"></div><span class="phase-days">Dag 14–20</span></div>
 
-  <div class="day-card" data-day-id="dag-14-15" onclick="toggle(this, event)">
+  <div class="day-card is-rest" data-day-id="dag-14-15" onclick="toggle(this, event)">
     <div class="day-header">
       <div class="day-num">14–15</div>
-      <div><div class="day-title">🟢 Parco del Cilento — 2 nachten</div><div class="day-sub">UNESCO · Gole del Calore · Grotten</div></div>
+      <div><div class="day-title">Parco del Cilento — 2 nachten</div><div class="day-sub">UNESCO, Gole del Calore, Grotten</div></div>
       <div class="day-right"><div class="day-km">— km</div><div class="day-type">Verblijf</div><div class="chevron">▼</div></div>
     </div>
     <div class="day-body">
       <p>Het minst bezochte nationale park van Italië — UNESCO Werelderfgoed. Dag 14: Gole del Calore — spectaculaire kloof met turquoise rivierwater. Dag 15: Grotte di Castelcivita (minder toeristisch dan de Blauwe Grot). Honden mogen niet mee de grot in maar zijn welkom op de omliggende paden.</p>
-      <div class="tags"><span class="tag tag-natuur">UNESCO · Onbekend park</span><span class="tag tag-wandel">Kloof + rivier</span><span class="tag tag-hond">Rustige natuur</span><span class="tag tag-oktober">Bijna niemand</span></div>
+      <div class="tags"><span class="tag tag-natuur">UNESCO, Onbekend park</span><span class="tag tag-wandel">Kloof + rivier</span><span class="tag tag-hond">Rustige natuur</span><span class="tag tag-oktober">Bijna niemand</span></div>
     </div>
   </div>
 
-  <div class="day-card" data-day-id="dag-16" onclick="toggle(this, event)">
+  <div class="day-card is-drive" data-day-id="dag-16" onclick="toggle(this, event)">
     <div class="day-header">
       <div class="day-num">16</div>
-      <div><div class="day-title">🔴 Cilento → Pompei-omgeving</div><div class="day-sub">Via kustweg Golf van Salerno</div></div>
+      <div><div class="day-title">Cilento → Pompei-omgeving</div><div class="day-sub">Via kustweg Golf van Salerno</div></div>
       <div class="day-right"><div class="day-km">~130 km</div><div class="day-type">±1,5 uur</div><div class="chevron">▼</div></div>
     </div>
     <div class="day-body">
@@ -473,22 +524,22 @@
     </div>
   </div>
 
-  <div class="day-card" data-day-id="dag-17" onclick="toggle(this, event)">
+  <div class="day-card is-rest" data-day-id="dag-17" onclick="toggle(this, event)">
     <div class="day-header">
       <div class="day-num">17</div>
-      <div><div class="day-title">🟢 Vesuvius wandeling</div><div class="day-sub">Krater · 1.281m · 600hm</div></div>
+      <div><div class="day-title">Vesuvius wandeling</div><div class="day-sub">Krater, 1.281m, 600hm</div></div>
       <div class="day-right"><div class="day-km">— km</div><div class="day-type">Wandeldag</div><div class="chevron">▼</div></div>
     </div>
     <div class="day-body">
       <p>Krater ~2 uur retour (600hm). Geen hitte in oktober, weinig drukte. Uitzicht over Golf van Napels, Capri en de Amalfikust. Honden zijn toegestaan op het pad — bevestig dit ter plekke bij de ingang.</p>
-      <div class="tags"><span class="tag tag-natuur">Actieve vulkaan</span><span class="tag tag-wandel">600hm · 2 uur retour</span><span class="tag tag-hond">Pad toegankelijk</span><span class="tag tag-oktober">Geen hitte</span></div>
+      <div class="tags"><span class="tag tag-natuur">Actieve vulkaan</span><span class="tag tag-wandel">600hm, 2 uur retour</span><span class="tag tag-hond">Pad toegankelijk</span><span class="tag tag-oktober">Geen hitte</span></div>
     </div>
   </div>
 
-  <div class="day-card" data-day-id="dag-18" onclick="toggle(this, event)">
+  <div class="day-card is-drive" data-day-id="dag-18" onclick="toggle(this, event)">
     <div class="day-header">
       <div class="day-num">18</div>
-      <div><div class="day-title">🔴 Pompei → Amalfikust</div><div class="day-sub">Basis Salerno · Boot naar Amalfi</div></div>
+      <div><div class="day-title">Pompei → Amalfikust</div><div class="day-sub">Basis Salerno, Boot naar Amalfi</div></div>
       <div class="day-right"><div class="day-km">~60 km</div><div class="day-type">±1 uur</div><div class="chevron">▼</div></div>
     </div>
     <div class="day-body">
@@ -498,10 +549,10 @@
     </div>
   </div>
 
-  <div class="day-card" data-day-id="dag-19" onclick="toggle(this, event)">
+  <div class="day-card is-rest" data-day-id="dag-19" onclick="toggle(this, event)">
     <div class="day-header">
       <div class="day-num">19</div>
-      <div><div class="day-title">🟢 Sentiero degli Dei</div><div class="day-sub">Pad der Goden · 7,5km kustpad</div></div>
+      <div><div class="day-title">Sentiero degli Dei</div><div class="day-sub">Pad der Goden, 7,5km kustpad</div></div>
       <div class="day-right"><div class="day-km">— km</div><div class="day-type">Wandeldag</div><div class="chevron">▼</div></div>
     </div>
     <div class="day-body">
@@ -510,10 +561,10 @@
     </div>
   </div>
 
-  <div class="day-card" data-day-id="dag-20" onclick="toggle(this, event)">
+  <div class="day-card is-drive" data-day-id="dag-20" onclick="toggle(this, event)">
     <div class="day-header">
       <div class="day-num">20</div>
-      <div><div class="day-title">🔴 Salerno → Gargano NP</div><div class="day-sub">Puglia · Eerste kennismaking</div></div>
+      <div><div class="day-title">Salerno → Gargano NP</div><div class="day-sub">Puglia, Eerste kennismaking</div></div>
       <div class="day-right"><div class="day-km">~350 km</div><div class="day-type">±4 uur</div><div class="chevron">▼</div></div>
     </div>
     <div class="day-body">
@@ -526,25 +577,25 @@
   <!-- FASE 5 -->
   <div class="phase-header"><span class="phase-label">Fase 5 — Puglia</span><div class="phase-line"></div><span class="phase-days">Dag 21–27</span></div>
 
-  <div class="day-card" data-day-id="dag-21-22" onclick="toggle(this, event)">
+  <div class="day-card is-rest" data-day-id="dag-21-22" onclick="toggle(this, event)">
     <div class="day-header">
       <div class="day-num">21–22</div>
-      <div><div class="day-title">🟢 Gargano NP — 2 nachten</div><div class="day-sub">Foresta Umbra · Vieste kliffen · Zee</div></div>
+      <div><div class="day-title">Gargano NP — 2 nachten</div><div class="day-sub">Foresta Umbra, Vieste kliffen, Zee</div></div>
       <div class="day-right"><div class="day-km">— km</div><div class="day-type">Verblijf</div><div class="chevron">▼</div></div>
     </div>
     <div class="day-body">
       <p>Het Gargano is Puglia's best bewaarde geheim — een massief van kalksteen dat als een eiland boven de vlakke kust uitsteekt. Dag 21: Foresta Umbra — een van de oudste en dichtste bossen van Italië, met beuken, esdoorns en wilde varkens. Dag 22: kustpad bij Vieste — witte kalkstenen kliffen en turquoise water, in oktober verlaten.</p>
       <div class="tags"><span class="tag tag-puglia">Gargano NP</span><span class="tag tag-natuur">Oeroud bos</span><span class="tag tag-wandel">Bos + klifpad</span><span class="tag tag-hond">Bospaden welkom</span><span class="tag tag-oktober">Leeg seizoen</span><span class="tag tag-scenic">Strada Panoramica SP53</span></div>
       <div class="box-puglia info-box"><strong>Foresta Umbra:</strong> Het nationaalpark-bezoekerscentrum organiseert geleide wandelingen (ook in oktober). Reeën, wilde varkens en roofvogels zijn veelgeziene gasten. Honden aan de lijn in het reservaat.</div>
-      <div class="box-scenic info-box"><strong>✨ Scenic optie:</strong> Rij de Strada Panoramica del Gargano (SP53) tussen Vieste en Peschici — deze kustweg over de "voet" van het Gargano biedt uitzicht op de Baia delle Zagare en de beroemde Pizzomunno-rots. Smal op stukken maar goed berijdbaar, en bij elke bocht een ander uitzicht.</div>
+      <div class="box-scenic info-box"><strong>Scenic optie:</strong> Rij de Strada Panoramica del Gargano (SP53) tussen Vieste en Peschici — deze kustweg over de "voet" van het Gargano biedt uitzicht op de Baia delle Zagare en de beroemde Pizzomunno-rots. Smal op stukken maar goed berijdbaar, en bij elke bocht een ander uitzicht.</div>
       <div class="box-camper info-box"><strong>Camperplaats:</strong> Area Sosta Vieste of Camping Manacore (Peschici) — zeezicht, geen hoogte/lengtebeperkingen.</div>
     </div>
   </div>
 
-  <div class="day-card" data-day-id="dag-23" onclick="toggle(this, event)">
+  <div class="day-card is-drive" data-day-id="dag-23" onclick="toggle(this, event)">
     <div class="day-header">
       <div class="day-num">23</div>
-      <div><div class="day-title">🔴 Gargano → Alta Murgia NP</div><div class="day-sub">Karstplateau · Wilde paarden · ~150 km</div></div>
+      <div><div class="day-title">Gargano → Alta Murgia NP</div><div class="day-sub">Karstplateau, Wilde paarden, ~150 km</div></div>
       <div class="day-right"><div class="day-km">~150 km</div><div class="day-type">±2 uur</div><div class="chevron">▼</div></div>
     </div>
     <div class="day-body">
@@ -554,10 +605,10 @@
     </div>
   </div>
 
-  <div class="day-card" data-day-id="dag-24" onclick="toggle(this, event)">
+  <div class="day-card is-rest" data-day-id="dag-24" onclick="toggle(this, event)">
     <div class="day-header">
       <div class="day-num">24</div>
-      <div><div class="day-title">🟢 Alta Murgia & Gravine</div><div class="day-sub">Wilde paarden · Ravijnen · Matera</div></div>
+      <div><div class="day-title">Alta Murgia & Gravine</div><div class="day-sub">Wilde paarden, Ravijnen, Matera</div></div>
       <div class="day-right"><div class="day-km">— km</div><div class="day-type">Wandeldag</div><div class="chevron">▼</div></div>
     </div>
     <div class="day-body">
@@ -567,25 +618,25 @@
     </div>
   </div>
 
-  <div class="day-card" data-day-id="dag-25-26" onclick="toggle(this, event)">
+  <div class="day-card is-rest" data-day-id="dag-25-26" onclick="toggle(this, event)">
     <div class="day-header">
       <div class="day-num">25–26</div>
-      <div><div class="day-title">🟢 Salento — 2 nachten</div><div class="day-sub">Porto Selvaggio · Otranto · Hak van de laars</div></div>
+      <div><div class="day-title">Salento — 2 nachten</div><div class="day-sub">Porto Selvaggio, Otranto, Hak van de laars</div></div>
       <div class="day-right"><div class="day-km">~130 km</div><div class="day-type">Verblijf</div><div class="chevron">▼</div></div>
     </div>
     <div class="day-body">
       <p>Dag 25: aankomst Salento — het meest zuidelijke puntje van Italië, omgeven door twee zeeën. Bezoek Porto Selvaggio (ongerept natuurreservaat, ruige kust, geen bebouwing). Dag 26: Otranto — de meest oostelijke stad van Italië, kijkend richting Albanië. Wandeling langs de kust bij Torre dell'Orso.</p>
       <div class="tags"><span class="tag tag-puglia">Hak van de laars</span><span class="tag tag-natuur">Porto Selvaggio NR</span><span class="tag tag-wandel">Kustpad</span><span class="tag tag-hond">Verlaten strand</span><span class="tag tag-oktober">Zee nog warm ~22°C</span><span class="tag tag-scenic">Litoranea Salentina</span></div>
       <div class="box-puglia info-box"><strong>Porto Selvaggio:</strong> Dit kleine natuurreservaat bij Nardò is een van de mooiste ongerepte kustgebieden van Italië — geen strandkiosken, geen parasols, geen wegen tot het water. Honden mogen in oktober vrij op het strand.</div>
-      <div class="box-scenic info-box"><strong>✨ Scenic optie:</strong> Rij de Litoranea Salentina (SP358) tussen Otranto en Santa Maria di Leuca — smal maar adembenemend: witte kliffen, turquoise inhammen, vrijwel geen verkeer in oktober. Dit is dé reden om bewust door Salento te rijden in plaats van rechtdoor naar de Valle d'Itria.</div>
+      <div class="box-scenic info-box"><strong>Scenic optie:</strong> Rij de Litoranea Salentina (SP358) tussen Otranto en Santa Maria di Leuca — smal maar adembenemend: witte kliffen, turquoise inhammen, vrijwel geen verkeer in oktober. Dit is dé reden om bewust door Salento te rijden in plaats van rechtdoor naar de Valle d'Itria.</div>
       <div class="box-camper info-box"><strong>Camperplaats:</strong> Camping Il Faro (Otranto) of Area Sosta Nardò — hondvriendelijk, geen beperkingen voor 6m.</div>
     </div>
   </div>
 
-  <div class="day-card" data-day-id="dag-27" onclick="toggle(this, event)">
+  <div class="day-card is-rest" data-day-id="dag-27" onclick="toggle(this, event)">
     <div class="day-header">
       <div class="day-num">27</div>
-      <div><div class="day-title">🟢 Valle d'Itria</div><div class="day-sub">Trulli-landschap · Cisternino · Locorotondo</div></div>
+      <div><div class="day-title">Valle d'Itria</div><div class="day-sub">Trulli-landschap, Cisternino, Locorotondo</div></div>
       <div class="day-right"><div class="day-km">~100 km</div><div class="day-type">Rustdag</div><div class="chevron">▼</div></div>
     </div>
     <div class="day-body">
@@ -598,10 +649,10 @@
   <!-- FASE 6 -->
   <div class="phase-header"><span class="phase-label">Fase 6 — Terugreis</span><div class="phase-line"></div><span class="phase-days">Dag 28–31</span></div>
 
-  <div class="day-card" data-day-id="dag-28" onclick="toggle(this, event)">
+  <div class="day-card is-drive" data-day-id="dag-28" onclick="toggle(this, event)">
     <div class="day-header">
       <div class="day-num">28</div>
-      <div><div class="day-title">🔴 Valle d'Itria → Rome omgeving</div><div class="day-sub">Via A16 + A1 northbound</div></div>
+      <div><div class="day-title">Valle d'Itria → Rome omgeving</div><div class="day-sub">Via A16 + A1 northbound</div></div>
       <div class="day-right"><div class="day-km">~530 km</div><div class="day-type">±5,5 uur</div><div class="chevron">▼</div></div>
     </div>
     <div class="day-body">
@@ -611,10 +662,10 @@
     </div>
   </div>
 
-  <div class="day-card" data-day-id="dag-29" onclick="toggle(this, event)">
+  <div class="day-card is-drive" data-day-id="dag-29" onclick="toggle(this, event)">
     <div class="day-header">
       <div class="day-num">29</div>
-      <div><div class="day-title">🔴 Rome → Bologna</div><div class="day-sub">Via A1 northbound</div></div>
+      <div><div class="day-title">Rome → Bologna</div><div class="day-sub">Via A1 northbound</div></div>
       <div class="day-right"><div class="day-km">~380 km</div><div class="day-type">±4 uur</div><div class="chevron">▼</div></div>
     </div>
     <div class="day-body">
@@ -624,10 +675,10 @@
     </div>
   </div>
 
-  <div class="day-card" data-day-id="dag-30" onclick="toggle(this, event)">
+  <div class="day-card is-drive" data-day-id="dag-30" onclick="toggle(this, event)">
     <div class="day-header">
       <div class="day-num">30</div>
-      <div><div class="day-title">🔴 Bologna → Basel/Freiburg</div><div class="day-sub">Via Gotthard tunnel · Zwitserland</div></div>
+      <div><div class="day-title">Bologna → Basel/Freiburg</div><div class="day-sub">Via Gotthard tunnel, Zwitserland</div></div>
       <div class="day-right"><div class="day-km">~580 km</div><div class="day-type">±6 uur</div><div class="chevron">▼</div></div>
     </div>
     <div class="day-body">
@@ -637,16 +688,16 @@
     </div>
   </div>
 
-  <div class="day-card" data-day-id="dag-31" onclick="toggle(this, event)">
+  <div class="day-card is-drive" data-day-id="dag-31" onclick="toggle(this, event)">
     <div class="day-header">
       <div class="day-num">31</div>
-      <div><div class="day-title">🔴 Freiburg → Dordrecht</div><div class="day-sub">Laatste etappe — thuis!</div></div>
+      <div><div class="day-title">Freiburg → Dordrecht</div><div class="day-sub">Laatste etappe — thuis!</div></div>
       <div class="day-right"><div class="day-km">~400 km</div><div class="day-type">±4,5 uur</div><div class="chevron">▼</div></div>
     </div>
     <div class="day-body">
       <p>Via de A5 northbound, Karlsruhe, A67 richting Nederland. Via Venlo of Eindhoven terug naar Dordrecht. 31 dagen — van de Dolomieten tot de hak van de Italiaanse laars, zonder één grote stad.</p>
       <div class="tags"><span class="tag tag-camper">Snelweg NL</span></div>
-      <div class="box-tip info-box"><strong>🏡 Welkom thuis.</strong> Van Tre Cime tot Salento, van Maremma-paarden tot Pugliese trulli.</div>
+      <div class="box-tip info-box"><strong>Welkom thuis.</strong> Van Tre Cime tot Salento, van Maremma-paarden tot Pugliese trulli.</div>
     </div>
   </div>
 
@@ -664,42 +715,36 @@
 
 <div class="trip-view" data-trip="england" data-theme="england">
 <header>
-  <div class="header-label">Camperreis · Juni 2027</div>
-  <h1>Dordrecht <em>naar</em><br>Engeland</h1>
-  <div class="header-divider"></div>
-  <p class="header-meta">21 dagen · Met hond · 6m camper · 2,52m hoog · P&amp;O Ferries Calais–Dover</p>
+  <div class="trip-head-text">
+    <h1>Dordrecht naar<br>Engeland</h1>
+    <p class="trip-lede">Juni-editie: lange dagen, nog vóór de schoolvakantie, ideaal groen landschap na de lente.</p>
+    <dl class="trip-facts">
+      <div><dt>Wanneer</dt><dd>Juni 2027</dd></div>
+      <div><dt>Duur</dt><dd>21 dagen</dd></div>
+      <div><dt>Overtocht</dt><dd>P&amp;O Ferries Calais–Dover</dd></div>
+      <div><dt>Afstand</dt><dd>~2.600 km totaal</dd></div>
+      <div><dt>Camper</dt><dd>6m lang, 2,52m hoog</dd></div>
+      <div><dt>Hond</dt><dd>Met hond, hondvriendelijk</dd></div>
+    </dl>
+  </div>
 </header>
 
-<div class="juni-bar">
-  ☀️ Juni-editie — lange dagen, nog vóór de schoolvakantie, ideaal groen landschap na de lente
-</div>
-
-<div class="specs-bar">
-  <span>🚐 6m lang · 2,52m hoog</span>
-  <span>🐕 Hondvriendelijk</span>
-  <span>📅 21 dagen · Juni</span>
-  <span>🛣️ ~2.600 km totaal</span>
-  <span>⛴️ P&amp;O Ferries Calais–Dover</span>
-</div>
-
 <div class="container">
-
-  <div class="controls">
-    <button class="ctrl-btn" onclick="toggleAll(this)">Alles uitklappen</button>
-  </div>
-
-  <div class="legend">
-    <div class="legend-item"><div class="dot dot-drive"></div> Rijdag</div>
-    <div class="legend-item"><div class="dot dot-rest"></div> Rustdag / verblijf</div>
+  <div class="trip-toolbar">
+    <div class="legend">
+      <div class="legend-item"><div class="dot dot-drive"></div> Rijdag</div>
+      <div class="legend-item"><div class="dot dot-rest"></div> Rustdag / verblijf</div>
+    </div>
+    <div class="controls"><button class="ctrl-btn" onclick="toggleAll(this)">Alles uitklappen</button></div>
   </div>
 
   <!-- FASE 1 -->
   <div class="phase-header"><span class="phase-label">Fase 1 — Heen &amp; Zuidoost</span><div class="phase-line"></div><span class="phase-days">Dag 1–4</span></div>
 
-  <div class="day-card" data-day="1" onclick="toggle(this)">
+  <div class="day-card is-drive" data-day="1" onclick="toggle(this)">
     <div class="day-header">
       <div class="day-num">01</div>
-      <div><div class="day-title">🔴 Dordrecht → Calais → Canterbury</div><div class="day-sub">P&amp;O Ferries · Kent</div></div>
+      <div><div class="day-title">Dordrecht → Calais → Canterbury</div><div class="day-sub">P&amp;O Ferries, Kent</div></div>
       <div class="day-right"><div class="day-km">~230 km + overtocht</div><div class="day-type">±3,5 uur</div><div class="chevron">▼</div></div>
     </div>
     <div class="day-body">
@@ -710,10 +755,10 @@
     </div>
   </div>
 
-  <div class="day-card" data-day="2" onclick="toggle(this)">
+  <div class="day-card is-rest" data-day="2" onclick="toggle(this)">
     <div class="day-header">
       <div class="day-num">02</div>
-      <div><div class="day-title">🟢 Rustdag Canterbury</div><div class="day-sub">Kathedraal · Kentse kust</div></div>
+      <div><div class="day-title">Rustdag Canterbury</div><div class="day-sub">Kathedraal, Kentse kust</div></div>
       <div class="day-right"><div class="day-km">— km</div><div class="day-type">Rustdag</div><div class="chevron">▼</div></div>
     </div>
     <div class="day-body">
@@ -722,10 +767,10 @@
     </div>
   </div>
 
-  <div class="day-card" data-day="3" onclick="toggle(this)">
+  <div class="day-card is-drive" data-day="3" onclick="toggle(this)">
     <div class="day-header">
       <div class="day-num">03</div>
-      <div><div class="day-title">🔴 Canterbury → Cotswolds</div><div class="day-sub">Bourton-on-the-Water</div></div>
+      <div><div class="day-title">Canterbury → Cotswolds</div><div class="day-sub">Bourton-on-the-Water</div></div>
       <div class="day-right"><div class="day-km">~230 km</div><div class="day-type">±3,5 uur</div><div class="chevron">▼</div></div>
     </div>
     <div class="day-body">
@@ -735,10 +780,10 @@
     </div>
   </div>
 
-  <div class="day-card" data-day="4" onclick="toggle(this)">
+  <div class="day-card is-rest" data-day="4" onclick="toggle(this)">
     <div class="day-header">
       <div class="day-num">04</div>
-      <div><div class="day-title">🟢 Rustdag Cotswolds</div><div class="day-sub">Bibury · Stow-on-the-Wold</div></div>
+      <div><div class="day-title">Rustdag Cotswolds</div><div class="day-sub">Bibury, Stow-on-the-Wold</div></div>
       <div class="day-right"><div class="day-km">— km</div><div class="day-type">Rustdag</div><div class="chevron">▼</div></div>
     </div>
     <div class="day-body">
@@ -750,10 +795,10 @@
   <!-- FASE 2 -->
   <div class="phase-header"><span class="phase-label">Fase 2 — Zuidwest-Engeland</span><div class="phase-line"></div><span class="phase-days">Dag 5–12</span></div>
 
-  <div class="day-card" data-day="5" onclick="toggle(this)">
+  <div class="day-card is-drive" data-day="5" onclick="toggle(this)">
     <div class="day-header">
       <div class="day-num">05</div>
-      <div><div class="day-title">🔴 Cotswolds → Bath → New Forest</div><div class="day-sub">Via Stonehenge</div></div>
+      <div><div class="day-title">Cotswolds → Bath → New Forest</div><div class="day-sub">Via Stonehenge</div></div>
       <div class="day-right"><div class="day-km">~200 km</div><div class="day-type">±3,5 uur</div><div class="chevron">▼</div></div>
     </div>
     <div class="day-body">
@@ -763,17 +808,17 @@
     </div>
   </div>
 
-  <div class="day-card" data-day="6" onclick="toggle(this)">
+  <div class="day-card is-rest" data-day="6" onclick="toggle(this)">
     <div class="day-header">
       <div class="day-num">06</div>
-      <div><div class="day-title">🟢 Rustdag New Forest</div><div class="day-sub">Wandelen tussen wilde pony's</div></div>
+      <div><div class="day-title">Rustdag New Forest</div><div class="day-sub">Wandelen tussen wilde pony's</div></div>
       <div class="day-right"><div class="day-km">— km</div><div class="day-type">Rustdag</div><div class="chevron">▼</div></div>
     </div>
     <div class="day-body">
       <p>Uitgestrekte heide en bossen, uitstekend voor lange loslooproutes met de hond (let op grazende pony's). Lyndhurst als centrum voor koffie en boodschappen.</p>
       <div class="tags"><span class="tag tag-wandel">Heide en bos</span><span class="tag tag-hond">Los lopen mogelijk</span><span class="tag tag-rust">Rustdag</span></div>
       <div class="box-park info-box">
-        <strong>🏞️ Nationaal park: New Forest</strong><br>
+        <strong>Nationaal park: New Forest</strong><br>
         Een van de jongste nationale parken van Engeland — pas in 2005 aangewezen, maar het gebied wordt al sinds 1079 beschermd als koninklijk jachtgebied van Willem de Veroveraar. Zo'n 5.000 wilde pony's, runderen en herten lopen er vrij rond dankzij eeuwenoude "verderers"-rechten. Nooit voeren of aaien: het zijn wilde dieren, geen huisdieren.
         <div class="park-facts">
           <div><span>Opgericht</span>2005</div>
@@ -783,7 +828,7 @@
         </div>
       </div>
       <div class="box-hike info-box">
-        <strong>🥾 Wandeling: Lyndhurst Circular</strong><br>
+        <strong>Wandeling: Lyndhurst Circular</strong><br>
         Een afwisselende route van 12,3 km die start en eindigt in Lyndhurst, het "hoofdstadje" van de New Forest. De route doorkruist heide, moerasjes, oude bossen en open velden — typisch voor het "commoning"-landschap waar vee en pony's vrij grazen. Goede kans op reeën en roofvogels zoals haviden en torenvalken.
         <div class="park-facts">
           <div><span>Afstand</span>12,3 km</div>
@@ -795,10 +840,10 @@
     </div>
   </div>
 
-  <div class="day-card" data-day="7" onclick="toggle(this)">
+  <div class="day-card is-drive" data-day="7" onclick="toggle(this)">
     <div class="day-header">
       <div class="day-num">07</div>
-      <div><div class="day-title">🔴 New Forest → Jurassic Coast</div><div class="day-sub">Lyme Regis · Dorset</div></div>
+      <div><div class="day-title">New Forest → Jurassic Coast</div><div class="day-sub">Lyme Regis, Dorset</div></div>
       <div class="day-right"><div class="day-km">~110 km</div><div class="day-type">±1,5 uur</div><div class="chevron">▼</div></div>
     </div>
     <div class="day-body">
@@ -808,17 +853,17 @@
     </div>
   </div>
 
-  <div class="day-card" data-day="8" onclick="toggle(this)">
+  <div class="day-card is-rest" data-day="8" onclick="toggle(this)">
     <div class="day-header">
       <div class="day-num">08</div>
-      <div><div class="day-title">🟢 Rustdag Jurassic Coast</div><div class="day-sub">Lyme Regis · Durdle Door</div></div>
+      <div><div class="day-title">Rustdag Jurassic Coast</div><div class="day-sub">Lyme Regis, Durdle Door</div></div>
       <div class="day-right"><div class="day-km">— km</div><div class="day-type">Rustdag</div><div class="chevron">▼</div></div>
     </div>
     <div class="day-body">
       <p>Fossielen zoeken op het strand van Lyme Regis en 's middags een uitstapje naar Durdle Door en Lulworth Cove.</p>
       <div class="tags"><span class="tag tag-wandel">Durdle Door</span><span class="tag tag-hond">Strand toegankelijk</span></div>
       <div class="box-park info-box">
-        <strong>🏞️ UNESCO Werelderfgoed: Jurassic Coast</strong><br>
+        <strong>UNESCO Werelderfgoed: Jurassic Coast</strong><br>
         Geen nationaal park, maar sinds 2001 UNESCO Werelderfgoed — Engelands enige natuurlijke werelderfgoedlocatie. De 155 km kustlijn tussen Exmouth en Studland legt 185 miljoen jaar aardgeschiedenis bloot: van Trias-rode kliffen bij Lyme Regis tot krijtformaties zoals Durdle Door en Old Harry Rocks. Hier werden de eerste complete ichthyosaurus-fossielen ontdekt door Mary Anning.
         <div class="park-facts">
           <div><span>Status sinds</span>2001</div>
@@ -828,7 +873,7 @@
         </div>
       </div>
       <div class="box-hike info-box">
-        <strong>🥾 Wandeling: Golden Cap Circular</strong><br>
+        <strong>Wandeling: Golden Cap Circular</strong><br>
         Vanaf Charmouth via het strand naar Golden Cap (191 m), het hoogste punt aan de zuidkust van Engeland, met adembenemend uitzicht over Lyme Bay. Onderweg passeer je de ruïne van Stanton St Gabriel's kapel (vermeld in het Domesday Book van 1086) en de fossielrijke kliffen bij Black Ven. Terug via binnenlandse paden door bos en glooiend akkerland.
         <div class="park-facts">
           <div><span>Afstand</span>~12 km</div>
@@ -840,10 +885,10 @@
     </div>
   </div>
 
-  <div class="day-card" data-day="9" onclick="toggle(this)">
+  <div class="day-card is-drive" data-day="9" onclick="toggle(this)">
     <div class="day-header">
       <div class="day-num">09</div>
-      <div><div class="day-title">🔴 Jurassic Coast → Dartmoor</div><div class="day-sub">Nationaal park · Devon</div></div>
+      <div><div class="day-title">Jurassic Coast → Dartmoor</div><div class="day-sub">Nationaal park, Devon</div></div>
       <div class="day-right"><div class="day-km">~100 km</div><div class="day-type">±1,5 uur</div><div class="chevron">▼</div></div>
     </div>
     <div class="day-body">
@@ -854,17 +899,17 @@
     </div>
   </div>
 
-  <div class="day-card" data-day="10" onclick="toggle(this)">
+  <div class="day-card is-rest" data-day="10" onclick="toggle(this)">
     <div class="day-header">
       <div class="day-num">10</div>
-      <div><div class="day-title">🟢 Rustdag Dartmoor</div><div class="day-sub">Haytor · Widecombe</div></div>
+      <div><div class="day-title">Rustdag Dartmoor</div><div class="day-sub">Haytor, Widecombe</div></div>
       <div class="day-right"><div class="day-km">— km</div><div class="day-type">Rustdag</div><div class="chevron">▼</div></div>
     </div>
     <div class="day-body">
       <p>Wandeling naar Haytor Rocks en het dorpje Widecombe-in-the-Moor. Dartmoor Commons kennen een gedragscode: aan de lijn bij vee, ook buiten het lammerseizoen.</p>
       <div class="tags"><span class="tag tag-wandel">Haytor Rocks</span><span class="tag tag-hond">Aangelijnd bij vee</span></div>
       <div class="box-park info-box">
-        <strong>🏞️ Nationaal park: Dartmoor</strong><br>
+        <strong>Nationaal park: Dartmoor</strong><br>
         Opgericht in 1951, een granieten hoogvlakte in Devon die z'n naam dankt aan de rivier de Dart. Kenmerkend zijn de "tors" — verweerde granietrotsen die als kastelen boven de heide uitsteken — en de wilde Dartmoor-pony's die er al eeuwenlang grazen. Het mysterieuze, mistige landschap inspireerde Arthur Conan Doyle tot "The Hound of the Baskervilles". Vrij kamperen (wild camping) is op delen van Dartmoor zelfs officieel toegestaan, uniek in Engeland.
         <div class="park-facts">
           <div><span>Opgericht</span>1951</div>
@@ -874,7 +919,7 @@
         </div>
       </div>
       <div class="box-hike info-box">
-        <strong>🥾 Wandeling: Haytor &amp; Hound Tor Circular</strong><br>
+        <strong>Wandeling: Haytor &amp; Hound Tor Circular</strong><br>
         Een afwisselende route van ongeveer 10 km die drie iconische tors verbindt: Haytor Rocks, Holwell Tor en Hound Tor (bekend van de legende die Arthur Conan Doyle inspireerde tot "The Hound of the Baskervilles"). Onderweg kom je langs een verlaten middeleeuws dorpje en de oude Haytor Granite Tramway. Open moorland afgewisseld met varenvalleien — goede kans op wilde Dartmoor-pony's.
         <div class="park-facts">
           <div><span>Afstand</span>~10 km</div>
@@ -886,10 +931,10 @@
     </div>
   </div>
 
-  <div class="day-card" data-day="11" onclick="toggle(this)">
+  <div class="day-card is-drive" data-day="11" onclick="toggle(this)">
     <div class="day-header">
       <div class="day-num">11</div>
-      <div><div class="day-title">🔴 Dartmoor → Pembrokeshire Coast</div><div class="day-sub">Wales</div></div>
+      <div><div class="day-title">Dartmoor → Pembrokeshire Coast</div><div class="day-sub">Wales</div></div>
       <div class="day-right"><div class="day-km">~280 km</div><div class="day-type">±4 uur</div><div class="chevron">▼</div></div>
     </div>
     <div class="day-body">
@@ -899,17 +944,17 @@
     </div>
   </div>
 
-  <div class="day-card" data-day="12" onclick="toggle(this)">
+  <div class="day-card is-rest" data-day="12" onclick="toggle(this)">
     <div class="day-header">
       <div class="day-num">12</div>
-      <div><div class="day-title">🟢 Rustdag Pembrokeshire Coast</div><div class="day-sub">Kustpad · St Davids</div></div>
+      <div><div class="day-title">Rustdag Pembrokeshire Coast</div><div class="day-sub">Kustpad, St Davids</div></div>
       <div class="day-right"><div class="day-km">— km</div><div class="day-type">Rustdag</div><div class="chevron">▼</div></div>
     </div>
     <div class="day-body">
       <p>Wandeling op het Pembrokeshire Coast Path — glooiende kliffen, zeevogels en in juni bloeiende heide. St Davids zelf is minuscuul maar heeft een prachtige kathedraal in een vallei verscholen.</p>
       <div class="tags"><span class="tag tag-wandel">Pembrokeshire Coast Path</span><span class="tag tag-hond">Hond welkom op kustpad</span><span class="tag tag-juni">Bloeiende heide</span></div>
       <div class="box-park info-box">
-        <strong>🏞️ Nationaal park: Pembrokeshire Coast</strong><br>
+        <strong>Nationaal park: Pembrokeshire Coast</strong><br>
         Opgericht in 1952 en het enige overwegend kustnationale park van Groot-Brittannië. Het 300 km lange Pembrokeshire Coast Path slingert langs enkele van de spectaculairste kliffen van Wales. Vanaf St Davids varen boten naar Skomer Island, in juni broedplaats van duizenden papegaaiduikers (puffins). Het gesteente hier behoort tot het oudste van Wales, met sporen van vulkanische activiteit van meer dan 700 miljoen jaar oud.
         <div class="park-facts">
           <div><span>Opgericht</span>1952</div>
@@ -919,7 +964,7 @@
         </div>
       </div>
       <div class="box-hike info-box">
-        <strong>🥾 Wandeling: St Davids &amp; St Non's Loop</strong><br>
+        <strong>Wandeling: St Davids &amp; St Non's Loop</strong><br>
         Een route van 13 km die start en eindigt in St Davids en het Pembrokeshire Coast Path volgt via St Justinian's (met uitzicht op Ramsey Island), Porth Clais (de historische haven waar goederen voor de kathedraal werden gelost) en St Non's Chapel — de vermeende geboorteplaats van de Welshe schutspatroon David. Onderweg loop je over de oudste rotsen van Pembrokeshire, zo'n 600 miljoen jaar oud.
         <div class="park-facts">
           <div><span>Afstand</span>13 km</div>
@@ -934,17 +979,17 @@
   <!-- FASE 3 -->
   <div class="phase-header"><span class="phase-label">Fase 3 — Wales &amp; het Noorden</span><div class="phase-line"></div><span class="phase-days">Dag 13–18</span></div>
 
-  <div class="day-card" data-day="13" onclick="toggle(this)">
+  <div class="day-card is-drive" data-day="13" onclick="toggle(this)">
     <div class="day-header">
       <div class="day-num">13</div>
-      <div><div class="day-title">🔴 Pembrokeshire → Brecon Beacons → Peak District</div><div class="day-sub">Lange rijdag, met stop in Wales</div></div>
+      <div><div class="day-title">Pembrokeshire → Brecon Beacons → Peak District</div><div class="day-sub">Lange rijdag, met stop in Wales</div></div>
       <div class="day-right"><div class="day-km">~350 km</div><div class="day-type">±5 uur</div><div class="chevron">▼</div></div>
     </div>
     <div class="day-body">
       <p>Via de A40 dwars door het Brecon Beacons National Park (Bannau Brycheiniog) — indrukwekkende zandsteenbergen, ideaal voor een korte tussenstop of foto op weg naar het noorden. Daarna via Birmingham en de M6 verder naar de Peak District.</p>
       <div class="tags"><span class="tag tag-camper">Lange rijdag via Wales</span><span class="tag tag-stad">Brecon Beacons</span></div>
       <div class="box-park info-box">
-        <strong>🏞️ Nationaal park: Brecon Beacons (Bannau Brycheiniog)</strong><br>
+        <strong>Nationaal park: Brecon Beacons (Bannau Brycheiniog)</strong><br>
         Opgericht in 1957; sinds 2023 draagt het park officieel ook de Welshe naam Bannau Brycheiniog. Kenmerkend zijn de platte, tafelvormige zandsteentoppen, met Pen y Fan (886 m) als hoogste punt van Zuid-Wales. Het park is officieel een "Dark Sky Reserve" — een van de beste plekken in Groot-Brittannië om 's nachts te sterrenkijken, mocht je hier overnachten in plaats van doorrijden.
         <div class="park-facts">
           <div><span>Opgericht</span>1957</div>
@@ -957,17 +1002,17 @@
     </div>
   </div>
 
-  <div class="day-card" data-day="14" onclick="toggle(this)">
+  <div class="day-card is-rest" data-day="14" onclick="toggle(this)">
     <div class="day-header">
       <div class="day-num">14</div>
-      <div><div class="day-title">🟢 Rustdag Peak District</div><div class="day-sub">Edale · Mam Tor</div></div>
+      <div><div class="day-title">Rustdag Peak District</div><div class="day-sub">Edale, Mam Tor</div></div>
       <div class="day-right"><div class="day-km">— km</div><div class="day-type">Rustdag</div><div class="chevron">▼</div></div>
     </div>
     <div class="day-body">
       <p>Wandeling naar Mam Tor ("Shivering Mountain") met panoramisch uitzicht over de Hope Valley (~6 km).</p>
-      <div class="tags"><span class="tag tag-wandel">Mam Tor · 6 km</span><span class="tag tag-hond">Aan de lijn bij schapen</span></div>
+      <div class="tags"><span class="tag tag-wandel">Mam Tor, 6 km</span><span class="tag tag-hond">Aan de lijn bij schapen</span></div>
       <div class="box-park info-box">
-        <strong>🏞️ Nationaal park: Peak District</strong><br>
+        <strong>Nationaal park: Peak District</strong><br>
         Opgericht in 1951 als allereerste nationale park van Groot-Brittannië. Het park valt uiteen in de ruige "Dark Peak" in het noorden (heide, veenmoeras, dramatische randen) en de zachtere "White Peak" in het zuiden (kalksteenvalleien, boerenland). Kinder Scout, vlakbij Edale, was in 1932 het toneel van de beroemde "Mass Trespass" — een massale wandelprotestactie die uiteindelijk leidde tot het Britse recht op vrije toegang tot de natuur ("right to roam").
         <div class="park-facts">
           <div><span>Opgericht</span>1951 (eerste van GB)</div>
@@ -977,7 +1022,7 @@
         </div>
       </div>
       <div class="box-hike info-box">
-        <strong>🥾 Wandeling: Kinder Scout Circular via Grindsbrook Clough</strong><br>
+        <strong>Wandeling: Kinder Scout Circular via Grindsbrook Clough</strong><br>
         Een pittige route van 12,7 km vanaf Edale, omhoog via de rotsige kloof Grindsbrook Clough naar het Kinder-plateau — het hoogste punt van de Peak District. Onderweg passeer je karakteristieke gritstone-formaties als de Wool Packs en Noe Stool, met uitzicht op Kinder Downfall (de hoogste waterval van het park). Terug via Jacob's Ladder en de Pennine Way. Een kortere, rustige optie is de wandeling naar Mam Tor (6 km) hierboven beschreven.
         <div class="park-facts">
           <div><span>Afstand</span>12,7 km</div>
@@ -989,10 +1034,10 @@
     </div>
   </div>
 
-  <div class="day-card" data-day="15" onclick="toggle(this)">
+  <div class="day-card is-drive" data-day="15" onclick="toggle(this)">
     <div class="day-header">
       <div class="day-num">15</div>
-      <div><div class="day-title">🔴 Peak District → Yorkshire Dales</div><div class="day-sub">Via Leeds/Skipton</div></div>
+      <div><div class="day-title">Peak District → Yorkshire Dales</div><div class="day-sub">Via Leeds/Skipton</div></div>
       <div class="day-right"><div class="day-km">~140 km</div><div class="day-type">±2,5 uur</div><div class="chevron">▼</div></div>
     </div>
     <div class="day-body">
@@ -1002,17 +1047,17 @@
     </div>
   </div>
 
-  <div class="day-card" data-day="16" onclick="toggle(this)">
+  <div class="day-card is-rest" data-day="16" onclick="toggle(this)">
     <div class="day-header">
       <div class="day-num">16</div>
-      <div><div class="day-title">🟢 Rustdag Yorkshire Dales</div><div class="day-sub">Malham Cove-wandeling</div></div>
+      <div><div class="day-title">Rustdag Yorkshire Dales</div><div class="day-sub">Malham Cove-wandeling</div></div>
       <div class="day-right"><div class="day-km">— km</div><div class="day-type">Rustdag</div><div class="chevron">▼</div></div>
     </div>
     <div class="day-body">
       <p>Wandeling naar Malham Cove, een enorme natuurlijke kalkstenen amfitheater, en optioneel door naar Malham Tarn.</p>
       <div class="tags"><span class="tag tag-wandel">Malham Cove</span><span class="tag tag-hond">Los op de meeste paden</span></div>
       <div class="box-park info-box">
-        <strong>🏞️ Nationaal park: Yorkshire Dales</strong><br>
+        <strong>Nationaal park: Yorkshire Dales</strong><br>
         Opgericht in 1954 en in 2016 flink uitgebreid richting het westen. Het landschap bestaat uit groene "dales" (valleien), duizenden kilometers karakteristieke droogstenen muurtjes en dramatisch kalksteenreliëf zoals Malham Cove — een amfitheatervormige klif van 80 meter hoog, ooit een waterval groter dan Niagara. De "Yorkshire Three Peaks" (Whernside, Ingleborough en Pen-y-ghent) vormen een populaire wandeluitdaging van 39 km.
         <div class="park-facts">
           <div><span>Opgericht</span>1954</div>
@@ -1022,7 +1067,7 @@
         </div>
       </div>
       <div class="box-hike info-box">
-        <strong>🥾 Wandeling: Malham Cove, Gordale Scar &amp; Malham Tarn Circular</strong><br>
+        <strong>Wandeling: Malham Cove, Gordale Scar &amp; Malham Tarn Circular</strong><br>
         Een "greatest hits"-route van 13 km die start en eindigt in Malham en langs vier iconische bezienswaardigheden voert: Janet's Foss (een idyllische waterval), de dramatische kloof Gordale Scar, het rustige Malham Tarn (een van de weinige natuurlijke meren van de Dales) en tot slot het imposante kalkstenen amfitheater van Malham Cove, bekend van "Harry Potter and the Deathly Hallows". Een korte klimscramble bij Gordale Scar is optioneel te omzeilen.
         <div class="park-facts">
           <div><span>Afstand</span>13 km</div>
@@ -1034,10 +1079,10 @@
     </div>
   </div>
 
-  <div class="day-card" data-day="17" onclick="toggle(this)">
+  <div class="day-card is-drive" data-day="17" onclick="toggle(this)">
     <div class="day-header">
       <div class="day-num">17</div>
-      <div><div class="day-title">🔴 Yorkshire Dales → Lake District</div><div class="day-sub">Windermere</div></div>
+      <div><div class="day-title">Yorkshire Dales → Lake District</div><div class="day-sub">Windermere</div></div>
       <div class="day-right"><div class="day-km">~110 km</div><div class="day-type">±2 uur</div><div class="chevron">▼</div></div>
     </div>
     <div class="day-body">
@@ -1047,17 +1092,17 @@
     </div>
   </div>
 
-  <div class="day-card" data-day="18" onclick="toggle(this)">
+  <div class="day-card is-rest" data-day="18" onclick="toggle(this)">
     <div class="day-header">
       <div class="day-num">18</div>
-      <div><div class="day-title">🟢 Rustdag Lake District</div><div class="day-sub">Ambleside · meerwandeling</div></div>
+      <div><div class="day-title">Rustdag Lake District</div><div class="day-sub">Ambleside, meerwandeling</div></div>
       <div class="day-right"><div class="day-km">— km</div><div class="day-type">Rustdag</div><div class="chevron">▼</div></div>
     </div>
     <div class="day-body">
       <p>Wandeling langs Windermere naar Ambleside, of een klim naar Loughrigg Fell. Bootje huren op het meer is ook een relaxte optie.</p>
       <div class="tags"><span class="tag tag-wandel">Loughrigg Fell</span><span class="tag tag-hond">Hond mag mee op de boot</span></div>
       <div class="box-park info-box">
-        <strong>🏞️ Nationaal park: Lake District</strong><br>
+        <strong>Nationaal park: Lake District</strong><br>
         Opgericht in 1951 en sinds 2017 UNESCO Werelderfgoed. Het grootste nationale park van Engeland, met 16 grote meren (waaronder Windermere, het grootste natuurlijke meer van Engeland) en Scafell Pike (978 m), de hoogste berg van Engeland. Het glaciale landschap van scherpe bergtoppen en diepe dalen inspireerde dichter William Wordsworth en, later, schrijfster en illustrator Beatrix Potter, die met de opbrengst van haar boeken duizenden hectares land opkocht om ze te beschermen — nagelaten aan de National Trust.
         <div class="park-facts">
           <div><span>Opgericht</span>1951</div>
@@ -1067,7 +1112,7 @@
         </div>
       </div>
       <div class="box-hike info-box">
-        <strong>🥾 Wandeling: Loughrigg Fell Circular</strong><br>
+        <strong>Wandeling: Loughrigg Fell Circular</strong><br>
         Een klassieke Lake District-route van 12 km vanaf Ambleside naar de top van Loughrigg Fell (335 m) — bescheiden in hoogte, maar met een van de meest complete panorama's van het park: Windermere, Grasmere, Rydal Water en de Langdale Pikes tegelijk in beeld. De route voert via het airy Loughrigg Terrace en langs Rydal Cave, een voormalige leisteengroeve waar je zo naar binnen kunt lopen.
         <div class="park-facts">
           <div><span>Afstand</span>~12 km</div>
@@ -1082,10 +1127,10 @@
   <!-- FASE 4 -->
   <div class="phase-header"><span class="phase-label">Fase 4 — Terugreis</span><div class="phase-line"></div><span class="phase-days">Dag 19–21</span></div>
 
-  <div class="day-card" data-day="19" onclick="toggle(this)">
+  <div class="day-card is-drive" data-day="19" onclick="toggle(this)">
     <div class="day-header">
       <div class="day-num">19</div>
-      <div><div class="day-title">🔴 Lake District → York</div><div class="day-sub">Historische stad</div></div>
+      <div><div class="day-title">Lake District → York</div><div class="day-sub">Historische stad</div></div>
       <div class="day-right"><div class="day-km">~180 km</div><div class="day-type">±3 uur</div><div class="chevron">▼</div></div>
     </div>
     <div class="day-body">
@@ -1095,10 +1140,10 @@
     </div>
   </div>
 
-  <div class="day-card" data-day="20" onclick="toggle(this)">
+  <div class="day-card is-drive" data-day="20" onclick="toggle(this)">
     <div class="day-header">
       <div class="day-num">20</div>
-      <div><div class="day-title">🔴 York → Dover</div><div class="day-sub">Lange rijdag zuidwaarts</div></div>
+      <div><div class="day-title">York → Dover</div><div class="day-sub">Lange rijdag zuidwaarts</div></div>
       <div class="day-right"><div class="day-km">~440 km</div><div class="day-type">±5,5 uur</div><div class="chevron">▼</div></div>
     </div>
     <div class="day-body">
@@ -1108,16 +1153,16 @@
     </div>
   </div>
 
-  <div class="day-card" data-day="21" onclick="toggle(this)">
+  <div class="day-card is-drive" data-day="21" onclick="toggle(this)">
     <div class="day-header">
       <div class="day-num">21</div>
-      <div><div class="day-title">🔴 Dover → Calais (P&amp;O Ferries) → Dordrecht</div><div class="day-sub">Laatste etappe — thuis!</div></div>
+      <div><div class="day-title">Dover → Calais (P&amp;O Ferries) → Dordrecht</div><div class="day-sub">Laatste etappe — thuis!</div></div>
       <div class="day-right"><div class="day-km">~230 km + overtocht</div><div class="day-type">±3,5 uur</div><div class="chevron">▼</div></div>
     </div>
     <div class="day-body">
       <p>Ochtend-overtocht met P&amp;O Ferries Dover–Calais (ca. 90 minuten). Vanaf Calais via de A16 door België terug naar Dordrecht. Welkom thuis — 21 dagen, van de kliffen van Pembrokeshire tot de meren van het Lake District.</p>
       <div class="tags"><span class="tag tag-ferry">P&amp;O Ferries Dover–Calais</span></div>
-      <div class="box-tip info-box"><strong>🏡 Welkom thuis.</strong> Volgend jaar Schotland?</div>
+      <div class="box-tip info-box"><strong>Welkom thuis.</strong> Volgend jaar Schotland?</div>
     </div>
   </div>
 
@@ -1136,12 +1181,17 @@
 
 <div class="trip-view" data-trip="weekend" data-theme="weekend">
 <header>
-  <div class="header-label">Weekendjes weg · korte tripjes met de camper</div>
-  <h1>Weekend<em>trips</em><br>vanuit Dordrecht</h1>
-  <div class="header-divider"></div>
-  <p class="header-meta" id="weekendCount">7 bestemmingen · camperplaats/camping · wandeling 8–15km · gesorteerd op rijtijd vanaf Dordrecht (kortste eerst)</p>
+  <div class="trip-head-text">
+    <h1>Weekendtrips<br>vanuit Dordrecht</h1>
+    <p class="trip-lede">Ideetjes voor een los weekendje weg: camping erbij, wandelroute erbij, rijtijd erbij. Gewoon instappen.</p>
+    <dl class="trip-facts">
+      <div><dt>Bestemmingen</dt><dd id="weekendCount">7 bestemmingen, gesorteerd op rijtijd vanaf Dordrecht (kortste eerst)</dd></div>
+      <div><dt>Soort</dt><dd>Korte tripjes met de camper</dd></div>
+      <div><dt>Slapen</dt><dd>Camperplaats of camping</dd></div>
+      <div><dt>Wandeling</dt><dd>8–15 km</dd></div>
+    </dl>
+  </div>
 </header>
-<div class="oktober-bar">🌲 Ideetjes voor een los weekendje weg — camping erbij, wandelroute erbij, rijtijd erbij. Gewoon instappen.</div>
 
 <div class="container">
   <div class="dest-grid" id="destGrid">
@@ -1149,12 +1199,12 @@
     <div class="dest-card">
       <h3>Veluwe · Kootwijk</h3>
       <div class="dest-region">Gelderland, NL</div>
-      <div class="dest-row"><span class="dest-icon">🏕️</span><span><strong>Camping:</strong> <a href="https://app.campz.app/place/5R-gHRT_s7MJggBBxve-FsFDKWjpOw" target="_blank" rel="noopener">Landgoedcamping Westerwolde (Hoog Soeren)</a> <span class="dest-rating" title="Review op Campz">⭐ 4.4 <small>(13)</small></span> <a class="dest-gmaps" href="https://www.google.com/maps/search/?api=1&query=Landgoedcamping%20Westerwolde%20%28Hoog%20Soeren%29" target="_blank" rel="noopener" title="Google Maps-reviews">Google ↗</a></span></div>
-      <div class="dest-row"><span class="dest-icon">🚐</span><span><strong>Camperplaats:</strong> <a href="https://app.campz.app/place/fXU-snwaP6rtT0vgIMDOSVQ1AZDJvA" target="_blank" rel="noopener">Camperplaats Ouwediek (Uddel)</a> <span class="dest-rating" title="Review op Campz">⭐ 4.7 <small>(21)</small></span> <a class="dest-gmaps" href="https://www.google.com/maps/search/?api=1&query=Camperplaats%20Ouwediek%20%28Uddel%29" target="_blank" rel="noopener" title="Google Maps-reviews">Google ↗</a></span></div>
-      <div class="dest-row"><span class="dest-icon">📍</span><span><strong>Plaats:</strong> Kootwijk / Radio Kootwijk</span></div>
-      <div class="dest-row"><span class="dest-icon">🥾</span><span><strong>Wandeling:</strong> Heideroute Radio Kootwijk — 12,5 km, start bij Radio Kootwijk</span></div>
-      <span class="dest-drive">🚐 ~1u15 rijden</span>
-      <div class="dest-toggle" onclick="toggleDest(this)"><span class="chevron">▼</span> Meer info</div>
+      <div class="dest-row"><span class="dest-icon"></span><span><strong>Camping:</strong> <a href="https://app.campz.app/place/5R-gHRT_s7MJggBBxve-FsFDKWjpOw" target="_blank" rel="noopener">Landgoedcamping Westerwolde (Hoog Soeren)</a> <span class="dest-rating" title="Review op Campz">Campz 4.4 <small>(13)</small></span> <a class="dest-gmaps" href="https://www.google.com/maps/search/?api=1&query=Landgoedcamping%20Westerwolde%20%28Hoog%20Soeren%29" target="_blank" rel="noopener" title="Google Maps-reviews">Google</a></span></div>
+      <div class="dest-row"><span class="dest-icon"></span><span><strong>Camperplaats:</strong> <a href="https://app.campz.app/place/fXU-snwaP6rtT0vgIMDOSVQ1AZDJvA" target="_blank" rel="noopener">Camperplaats Ouwediek (Uddel)</a> <span class="dest-rating" title="Review op Campz">Campz 4.7 <small>(21)</small></span> <a class="dest-gmaps" href="https://www.google.com/maps/search/?api=1&query=Camperplaats%20Ouwediek%20%28Uddel%29" target="_blank" rel="noopener" title="Google Maps-reviews">Google</a></span></div>
+      <div class="dest-row"><span class="dest-icon"></span><span><strong>Plaats:</strong> Kootwijk / Radio Kootwijk</span></div>
+      <div class="dest-row"><span class="dest-icon"></span><span><strong>Wandeling:</strong> Heideroute Radio Kootwijk — 12,5 km, start bij Radio Kootwijk</span></div>
+      <span class="dest-drive">~1u15 rijden</span>
+      <button type="button" class="dest-toggle" onclick="toggleDest(this)"><span class="chevron">▼</span> Meer info</button>
       <div class="dest-body">
         <div class="info-box box-tip"><strong>Extra:</strong> Het voormalige radiozendstation Radio Kootwijk (het "Kremlin op de Veluwe") is zelf ook een bezienswaardigheid — mooi startpunt met parkeerplaats. Honden aangelijnd i.v.m. wild (edelherten, wilde zwijnen).</div>
       </div>
@@ -1163,12 +1213,12 @@
     <div class="dest-card">
       <h3>Drents-Friese Wold</h3>
       <div class="dest-region">Drenthe/Friesland, NL</div>
-      <div class="dest-row"><span class="dest-icon">🏕️</span><span><strong>Camping:</strong> <a href="https://app.campz.app/place/qxSrGj8pjDCGiMYFE2rucFneeZkakg" target="_blank" rel="noopener">Camping Wilhelminahoeve (Elsloo)</a> <span class="dest-rating" title="Review op Campz">⭐ 4.1 <small>(3)</small></span> <a class="dest-gmaps" href="https://www.google.com/maps/search/?api=1&query=Camping%20Wilhelminahoeve%20%28Elsloo%29" target="_blank" rel="noopener" title="Google Maps-reviews">Google ↗</a></span></div>
-      <div class="dest-row"><span class="dest-icon">🚐</span><span><strong>Camperplaats:</strong> <a href="https://app.campz.app/place/PGRe2JJ_60UmH_77DjQlK-MVAJ-yOQ" target="_blank" rel="noopener">Camperplaats Kale Duinen (Elsloo)</a> <span class="dest-rating" title="Review op Campz">⭐ 4.4 <small>(16)</small></span> <a class="dest-gmaps" href="https://www.google.com/maps/search/?api=1&query=Camperplaats%20Kale%20Duinen%20%28Elsloo%29" target="_blank" rel="noopener" title="Google Maps-reviews">Google ↗</a></span></div>
-      <div class="dest-row"><span class="dest-icon">📍</span><span><strong>Plaats:</strong> Appelscha</span></div>
-      <div class="dest-row"><span class="dest-icon">🥾</span><span><strong>Wandeling:</strong> Grote bos- en duinroute — 10 km, start bij Buitencentrum Drents-Friese Wold, Bosberg 3</span></div>
-      <span class="dest-drive">🚐 ~2u rijden</span>
-      <div class="dest-toggle" onclick="toggleDest(this)"><span class="chevron">▼</span> Meer info</div>
+      <div class="dest-row"><span class="dest-icon"></span><span><strong>Camping:</strong> <a href="https://app.campz.app/place/qxSrGj8pjDCGiMYFE2rucFneeZkakg" target="_blank" rel="noopener">Camping Wilhelminahoeve (Elsloo)</a> <span class="dest-rating" title="Review op Campz">Campz 4.1 <small>(3)</small></span> <a class="dest-gmaps" href="https://www.google.com/maps/search/?api=1&query=Camping%20Wilhelminahoeve%20%28Elsloo%29" target="_blank" rel="noopener" title="Google Maps-reviews">Google</a></span></div>
+      <div class="dest-row"><span class="dest-icon"></span><span><strong>Camperplaats:</strong> <a href="https://app.campz.app/place/PGRe2JJ_60UmH_77DjQlK-MVAJ-yOQ" target="_blank" rel="noopener">Camperplaats Kale Duinen (Elsloo)</a> <span class="dest-rating" title="Review op Campz">Campz 4.4 <small>(16)</small></span> <a class="dest-gmaps" href="https://www.google.com/maps/search/?api=1&query=Camperplaats%20Kale%20Duinen%20%28Elsloo%29" target="_blank" rel="noopener" title="Google Maps-reviews">Google</a></span></div>
+      <div class="dest-row"><span class="dest-icon"></span><span><strong>Plaats:</strong> Appelscha</span></div>
+      <div class="dest-row"><span class="dest-icon"></span><span><strong>Wandeling:</strong> Grote bos- en duinroute — 10 km, start bij Buitencentrum Drents-Friese Wold, Bosberg 3</span></div>
+      <span class="dest-drive">~2u rijden</span>
+      <button type="button" class="dest-toggle" onclick="toggleDest(this)"><span class="chevron">▼</span> Meer info</button>
       <div class="dest-body">
         <div class="info-box box-tip"><strong>Extra:</strong> Bij het buitencentrum start ook de Wisentroute (safari langs de Europese bizons) — leuke combinatie na de wandeling. Rustig, bosrijk gebied, goed voor honden.</div>
       </div>
@@ -1177,12 +1227,12 @@
     <div class="dest-card">
       <h3>Schouwen-Duiveland</h3>
       <div class="dest-region">Zeeland, NL</div>
-      <div class="dest-row"><span class="dest-icon">🏕️</span><span><strong>Camping:</strong> <a href="https://app.campz.app/place/F72mhTTqaASE9XdWwKCQ7M_3nC3ZLA" target="_blank" rel="noopener">Minicamping Kraaijestein (Burgh-Haamstede)</a> <span class="dest-rating" title="Review op Campz">⭐ 4.6 <small>(24)</small></span> <a class="dest-gmaps" href="https://www.google.com/maps/search/?api=1&query=Minicamping%20Kraaijestein%20%28Burgh-Haamstede%29" target="_blank" rel="noopener" title="Google Maps-reviews">Google ↗</a></span></div>
-      <div class="dest-row"><span class="dest-icon">🚐</span><span><strong>Camperplaats:</strong> <a href="https://app.campz.app/place/HZprmmUDCzWpjNOqlHVIKqR_dnrd" target="_blank" rel="noopener">Camperplaats De Zandweg (Zierikzee, ±14 km)</a> <span class="dest-rating" title="Review op Campz">⭐ 4.3 <small>(30)</small></span> <a class="dest-gmaps" href="https://www.google.com/maps/search/?api=1&query=Camperplaats%20De%20Zandweg%20%28Zierikzee%2C%20%C2%B114%20km%29" target="_blank" rel="noopener" title="Google Maps-reviews">Google ↗</a></span></div>
-      <div class="dest-row"><span class="dest-icon">📍</span><span><strong>Plaats:</strong> Westerschouwen</span></div>
-      <div class="dest-row"><span class="dest-icon">🥾</span><span><strong>Wandeling:</strong> Boswachterij Westerschouwen rondje — 12 km, start bij Excursieschuur Westerschouwen, Kraaijensteinweg 140</span></div>
-      <span class="dest-drive">🚐 ~1u rijden</span>
-      <div class="dest-toggle" onclick="toggleDest(this)"><span class="chevron">▼</span> Meer info</div>
+      <div class="dest-row"><span class="dest-icon"></span><span><strong>Camping:</strong> <a href="https://app.campz.app/place/F72mhTTqaASE9XdWwKCQ7M_3nC3ZLA" target="_blank" rel="noopener">Minicamping Kraaijestein (Burgh-Haamstede)</a> <span class="dest-rating" title="Review op Campz">Campz 4.6 <small>(24)</small></span> <a class="dest-gmaps" href="https://www.google.com/maps/search/?api=1&query=Minicamping%20Kraaijestein%20%28Burgh-Haamstede%29" target="_blank" rel="noopener" title="Google Maps-reviews">Google</a></span></div>
+      <div class="dest-row"><span class="dest-icon"></span><span><strong>Camperplaats:</strong> <a href="https://app.campz.app/place/HZprmmUDCzWpjNOqlHVIKqR_dnrd" target="_blank" rel="noopener">Camperplaats De Zandweg (Zierikzee, ±14 km)</a> <span class="dest-rating" title="Review op Campz">Campz 4.3 <small>(30)</small></span> <a class="dest-gmaps" href="https://www.google.com/maps/search/?api=1&query=Camperplaats%20De%20Zandweg%20%28Zierikzee%2C%20%C2%B114%20km%29" target="_blank" rel="noopener" title="Google Maps-reviews">Google</a></span></div>
+      <div class="dest-row"><span class="dest-icon"></span><span><strong>Plaats:</strong> Westerschouwen</span></div>
+      <div class="dest-row"><span class="dest-icon"></span><span><strong>Wandeling:</strong> Boswachterij Westerschouwen rondje — 12 km, start bij Excursieschuur Westerschouwen, Kraaijensteinweg 140</span></div>
+      <span class="dest-drive">~1u rijden</span>
+      <button type="button" class="dest-toggle" onclick="toggleDest(this)"><span class="chevron">▼</span> Meer info</button>
       <div class="dest-body">
         <div class="info-box box-tip"><strong>Extra:</strong> Combineer met het strand van Renesse of Burgh-Haamstede (vlakbij) en een kijkje bij de Deltawerken/Neeltje Jans. Kortste rijafstand van de zeven bestemmingen — ideaal voor een spontaan weekendje.</div>
       </div>
@@ -1191,12 +1241,12 @@
     <div class="dest-card">
       <h3>La Roche-en-Ardenne</h3>
       <div class="dest-region">Ardennen, België</div>
-      <div class="dest-row"><span class="dest-icon">🏕️</span><span><strong>Camping:</strong> <a href="https://app.campz.app/place/-BHFuxai0wgDgMAXjoGqrs6S2PeBAA" target="_blank" rel="noopener">Ardenne Camping Mâboge</a> <span class="dest-rating" title="Review op Campz">⭐ 4.4 <small>(20)</small></span> <a class="dest-gmaps" href="https://www.google.com/maps/search/?api=1&query=Ardenne%20Camping%20M%C3%A2boge" target="_blank" rel="noopener" title="Google Maps-reviews">Google ↗</a></span></div>
-      <div class="dest-row"><span class="dest-icon">🚐</span><span><strong>Camperplaats:</strong> <a href="https://app.campz.app/place/BslVREp0sFpg4uK126IxARpfEf_I" target="_blank" rel="noopener">Rue de la Roche, Houffalize (±16 km)</a> <span class="dest-rating" title="Review op Campz">⭐ 3.9 <small>(26)</small></span> <a class="dest-gmaps" href="https://www.google.com/maps/search/?api=1&query=Rue%20de%20la%20Roche%2C%20Houffalize%20%28%C2%B116%20km%29" target="_blank" rel="noopener" title="Google Maps-reviews">Google ↗</a></span></div>
-      <div class="dest-row"><span class="dest-icon">📍</span><span><strong>Plaats:</strong> La Roche-en-Ardenne / Nisramont</span></div>
-      <div class="dest-row"><span class="dest-icon">🥾</span><span><strong>Wandeling:</strong> Wandeling rond het meer van Nisramont — 14 km, circulair</span></div>
-      <span class="dest-drive">🚐 ~2u45 rijden</span>
-      <div class="dest-toggle" onclick="toggleDest(this)"><span class="chevron">▼</span> Meer info</div>
+      <div class="dest-row"><span class="dest-icon"></span><span><strong>Camping:</strong> <a href="https://app.campz.app/place/-BHFuxai0wgDgMAXjoGqrs6S2PeBAA" target="_blank" rel="noopener">Ardenne Camping Mâboge</a> <span class="dest-rating" title="Review op Campz">Campz 4.4 <small>(20)</small></span> <a class="dest-gmaps" href="https://www.google.com/maps/search/?api=1&query=Ardenne%20Camping%20M%C3%A2boge" target="_blank" rel="noopener" title="Google Maps-reviews">Google</a></span></div>
+      <div class="dest-row"><span class="dest-icon"></span><span><strong>Camperplaats:</strong> <a href="https://app.campz.app/place/BslVREp0sFpg4uK126IxARpfEf_I" target="_blank" rel="noopener">Rue de la Roche, Houffalize (±16 km)</a> <span class="dest-rating" title="Review op Campz">Campz 3.9 <small>(26)</small></span> <a class="dest-gmaps" href="https://www.google.com/maps/search/?api=1&query=Rue%20de%20la%20Roche%2C%20Houffalize%20%28%C2%B116%20km%29" target="_blank" rel="noopener" title="Google Maps-reviews">Google</a></span></div>
+      <div class="dest-row"><span class="dest-icon"></span><span><strong>Plaats:</strong> La Roche-en-Ardenne / Nisramont</span></div>
+      <div class="dest-row"><span class="dest-icon"></span><span><strong>Wandeling:</strong> Wandeling rond het meer van Nisramont — 14 km, circulair</span></div>
+      <span class="dest-drive">~2u45 rijden</span>
+      <button type="button" class="dest-toggle" onclick="toggleDest(this)"><span class="chevron">▼</span> Meer info</button>
       <div class="dest-body">
         <div class="info-box box-tip"><strong>Extra:</strong> In La Roche zelf staat een mooie kasteelruïne, en vanuit Barvaux (iets verderop) kun je kajakken op de Ourthe. Heuvelachtig gebied — reken op wat klimwerk onderweg.</div>
       </div>
@@ -1205,12 +1255,12 @@
     <div class="dest-card">
       <h3>Vaals · Zuid-Limburg</h3>
       <div class="dest-region">Limburg, NL</div>
-      <div class="dest-row"><span class="dest-icon">🏕️</span><span><strong>Camping:</strong> <a href="https://app.campz.app/place/ZpGlJ6UnwfJnmDBW5Lt9XAk3_CnIiA" target="_blank" rel="noopener">Boerderijcamping Schrouff (Vijlen)</a> <span class="dest-rating" title="Review op Campz">⭐ 4.6 <small>(12)</small></span> <a class="dest-gmaps" href="https://www.google.com/maps/search/?api=1&query=Boerderijcamping%20Schrouff%20%28Vijlen%29" target="_blank" rel="noopener" title="Google Maps-reviews">Google ↗</a></span></div>
-      <div class="dest-row"><span class="dest-icon">🚐</span><span><strong>Camperplaats:</strong> <a href="https://app.campz.app/place/JHuKbBtahReYwhGC4pxLx27aI3oe" target="_blank" rel="noopener">Camperplaats Galmeiplatz (Kelmis, B)</a> <span class="dest-rating" title="Review op Campz">⭐ 4.1 <small>(31)</small></span> <a class="dest-gmaps" href="https://www.google.com/maps/search/?api=1&query=Camperplaats%20Galmeiplatz%20%28Kelmis%2C%20B%29" target="_blank" rel="noopener" title="Google Maps-reviews">Google ↗</a></span></div>
-      <div class="dest-row"><span class="dest-icon">📍</span><span><strong>Plaats:</strong> Vijlen / Vaals</span></div>
-      <div class="dest-row"><span class="dest-icon">🥾</span><span><strong>Wandeling:</strong> Rondwandeling Vijlen–Vaals — 15,6 km, start Parkeerplaats Veile, Harles 23, Vijlen</span></div>
-      <span class="dest-drive">🚐 ~2u15 rijden</span>
-      <div class="dest-toggle" onclick="toggleDest(this)"><span class="chevron">▼</span> Meer info</div>
+      <div class="dest-row"><span class="dest-icon"></span><span><strong>Camping:</strong> <a href="https://app.campz.app/place/ZpGlJ6UnwfJnmDBW5Lt9XAk3_CnIiA" target="_blank" rel="noopener">Boerderijcamping Schrouff (Vijlen)</a> <span class="dest-rating" title="Review op Campz">Campz 4.6 <small>(12)</small></span> <a class="dest-gmaps" href="https://www.google.com/maps/search/?api=1&query=Boerderijcamping%20Schrouff%20%28Vijlen%29" target="_blank" rel="noopener" title="Google Maps-reviews">Google</a></span></div>
+      <div class="dest-row"><span class="dest-icon"></span><span><strong>Camperplaats:</strong> <a href="https://app.campz.app/place/JHuKbBtahReYwhGC4pxLx27aI3oe" target="_blank" rel="noopener">Camperplaats Galmeiplatz (Kelmis, B)</a> <span class="dest-rating" title="Review op Campz">Campz 4.1 <small>(31)</small></span> <a class="dest-gmaps" href="https://www.google.com/maps/search/?api=1&query=Camperplaats%20Galmeiplatz%20%28Kelmis%2C%20B%29" target="_blank" rel="noopener" title="Google Maps-reviews">Google</a></span></div>
+      <div class="dest-row"><span class="dest-icon"></span><span><strong>Plaats:</strong> Vijlen / Vaals</span></div>
+      <div class="dest-row"><span class="dest-icon"></span><span><strong>Wandeling:</strong> Rondwandeling Vijlen–Vaals — 15,6 km, start Parkeerplaats Veile, Harles 23, Vijlen</span></div>
+      <span class="dest-drive">~2u15 rijden</span>
+      <button type="button" class="dest-toggle" onclick="toggleDest(this)"><span class="chevron">▼</span> Meer info</button>
       <div class="dest-body">
         <div class="info-box box-tip"><strong>Extra:</strong> Het Drielandenpunt (NL/BE/DE) en het doolhof bij het Vaalserberg-plateau liggen vlakbij — leuk als extra stop. Heuvelland, dus stevigere wandeling dan gemiddeld (15,6 km is net iets boven de 15km-grens).</div>
       </div>
@@ -1219,12 +1269,12 @@
     <div class="dest-card">
       <h3>Vulkaneifel · Gerolstein</h3>
       <div class="dest-region">Rijnland-Palts, Duitsland</div>
-      <div class="dest-row"><span class="dest-icon">🏕️</span><span><strong>Camping:</strong> <a href="https://app.campz.app/place/SngOHZUHlxlPmayus_gS6eKi1Z0zqA" target="_blank" rel="noopener">Feriendorf Felsenhof</a> <span class="dest-rating" title="Review op Campz">⭐ 4.0 <small>(7)</small></span> <a class="dest-gmaps" href="https://www.google.com/maps/search/?api=1&query=Feriendorf%20Felsenhof" target="_blank" rel="noopener" title="Google Maps-reviews">Google ↗</a></span></div>
-      <div class="dest-row"><span class="dest-icon">🚐</span><span><strong>Camperplaats:</strong> <a href="https://app.campz.app/place/VXF00DsBDMoxeuR1ew1SB3fWJZc_" target="_blank" rel="noopener">Stellplatz Raderstraße (Gerolstein)</a> <span class="dest-rating" title="Review op Campz">⭐ 4.5 <small>(29)</small></span> <a class="dest-gmaps" href="https://www.google.com/maps/search/?api=1&query=Stellplatz%20Raderstra%C3%9Fe%20%28Gerolstein%29" target="_blank" rel="noopener" title="Google Maps-reviews">Google ↗</a></span></div>
-      <div class="dest-row"><span class="dest-icon">📍</span><span><strong>Plaats:</strong> Gerolstein</span></div>
-      <div class="dest-row"><span class="dest-icon">🥾</span><span><strong>Wandeling:</strong> Gerolsteiner Felsenpfad — 8,9 km, circulair, start bij Tourist-Information, Bahnhofstraße 4</span></div>
-      <span class="dest-drive">🚐 ~3u rijden</span>
-      <div class="dest-toggle" onclick="toggleDest(this)"><span class="chevron">▼</span> Meer info</div>
+      <div class="dest-row"><span class="dest-icon"></span><span><strong>Camping:</strong> <a href="https://app.campz.app/place/SngOHZUHlxlPmayus_gS6eKi1Z0zqA" target="_blank" rel="noopener">Feriendorf Felsenhof</a> <span class="dest-rating" title="Review op Campz">Campz 4.0 <small>(7)</small></span> <a class="dest-gmaps" href="https://www.google.com/maps/search/?api=1&query=Feriendorf%20Felsenhof" target="_blank" rel="noopener" title="Google Maps-reviews">Google</a></span></div>
+      <div class="dest-row"><span class="dest-icon"></span><span><strong>Camperplaats:</strong> <a href="https://app.campz.app/place/VXF00DsBDMoxeuR1ew1SB3fWJZc_" target="_blank" rel="noopener">Stellplatz Raderstraße (Gerolstein)</a> <span class="dest-rating" title="Review op Campz">Campz 4.5 <small>(29)</small></span> <a class="dest-gmaps" href="https://www.google.com/maps/search/?api=1&query=Stellplatz%20Raderstra%C3%9Fe%20%28Gerolstein%29" target="_blank" rel="noopener" title="Google Maps-reviews">Google</a></span></div>
+      <div class="dest-row"><span class="dest-icon"></span><span><strong>Plaats:</strong> Gerolstein</span></div>
+      <div class="dest-row"><span class="dest-icon"></span><span><strong>Wandeling:</strong> Gerolsteiner Felsenpfad — 8,9 km, circulair, start bij Tourist-Information, Bahnhofstraße 4</span></div>
+      <span class="dest-drive">~3u rijden</span>
+      <button type="button" class="dest-toggle" onclick="toggleDest(this)"><span class="chevron">▼</span> Meer info</button>
       <div class="dest-body">
         <div class="info-box box-tip"><strong>Extra:</strong> Vulkanisch landschap met kraterreliëf en dolomietrotsen — de kortste wandeling van het lijstje, dus goed te combineren met een tweede korte route in de omgeving (bv. bij de Dauner Maare).</div>
       </div>
@@ -1233,12 +1283,12 @@
     <div class="dest-card">
       <h3>Mullerthal · Consdorf</h3>
       <div class="dest-region">Luxemburg</div>
-      <div class="dest-row"><span class="dest-icon">🏕️</span><span><strong>Camping:</strong> <a href="https://app.campz.app/place/d4YU32yM5XKnfZCQl8PYdWxN-4DQ" target="_blank" rel="noopener">Camping La Pinède (Consdorf)</a> <span class="dest-rating" title="Review op Campz">⭐ 4.5 <small>(29)</small></span> <a class="dest-gmaps" href="https://www.google.com/maps/search/?api=1&query=Camping%20La%20Pin%C3%A8de%20%28Consdorf%29" target="_blank" rel="noopener" title="Google Maps-reviews">Google ↗</a></span></div>
-      <div class="dest-row"><span class="dest-icon">🚐</span><span><strong>Camperplaats:</strong> <a href="https://app.campz.app/place/DRZ6w371wOZ6gXPdHjgTsMpkAIilWQ" target="_blank" rel="noopener">Camperhafen Martbusch (Berdorf)</a> <span class="dest-rating" title="Review op Campz">⭐ 4.3 <small>(24)</small></span> <a class="dest-gmaps" href="https://www.google.com/maps/search/?api=1&query=Camperhafen%20Martbusch%20%28Berdorf%29" target="_blank" rel="noopener" title="Google Maps-reviews">Google ↗</a></span></div>
-      <div class="dest-row"><span class="dest-icon">📍</span><span><strong>Plaats:</strong> Consdorf</span></div>
-      <div class="dest-row"><span class="dest-icon">🥾</span><span><strong>Wandeling:</strong> Van Consdorf naar Schiessentümpel v.v. — 14,2 km, start in Consdorf</span></div>
-      <span class="dest-drive">🚐 ~3u15 rijden</span>
-      <div class="dest-toggle" onclick="toggleDest(this)"><span class="chevron">▼</span> Meer info</div>
+      <div class="dest-row"><span class="dest-icon"></span><span><strong>Camping:</strong> <a href="https://app.campz.app/place/d4YU32yM5XKnfZCQl8PYdWxN-4DQ" target="_blank" rel="noopener">Camping La Pinède (Consdorf)</a> <span class="dest-rating" title="Review op Campz">Campz 4.5 <small>(29)</small></span> <a class="dest-gmaps" href="https://www.google.com/maps/search/?api=1&query=Camping%20La%20Pin%C3%A8de%20%28Consdorf%29" target="_blank" rel="noopener" title="Google Maps-reviews">Google</a></span></div>
+      <div class="dest-row"><span class="dest-icon"></span><span><strong>Camperplaats:</strong> <a href="https://app.campz.app/place/DRZ6w371wOZ6gXPdHjgTsMpkAIilWQ" target="_blank" rel="noopener">Camperhafen Martbusch (Berdorf)</a> <span class="dest-rating" title="Review op Campz">Campz 4.3 <small>(24)</small></span> <a class="dest-gmaps" href="https://www.google.com/maps/search/?api=1&query=Camperhafen%20Martbusch%20%28Berdorf%29" target="_blank" rel="noopener" title="Google Maps-reviews">Google</a></span></div>
+      <div class="dest-row"><span class="dest-icon"></span><span><strong>Plaats:</strong> Consdorf</span></div>
+      <div class="dest-row"><span class="dest-icon"></span><span><strong>Wandeling:</strong> Van Consdorf naar Schiessentümpel v.v. — 14,2 km, start in Consdorf</span></div>
+      <span class="dest-drive">~3u15 rijden</span>
+      <button type="button" class="dest-toggle" onclick="toggleDest(this)"><span class="chevron">▼</span> Meer info</button>
       <div class="dest-body">
         <div class="info-box box-tip"><strong>Extra:</strong> Bekend om bijzondere rotsformaties en kloven (de "Klein Zwitserland" van Luxemburg). De Schiessentümpel-waterval halverwege is een populair fotomoment — verwacht drukte in het weekend/hoogseizoen.</div>
       </div>
@@ -1252,59 +1302,59 @@
 
 <div id="customTripsEnd"></div>
 
-<button class="fab" id="tipFab" onclick="openPanel()">＋ Tip toevoegen</button>
-<button class="fab" id="weekendFab" onclick="openWeekendPanel()" style="display:none">✨ Weekendje toevoegen</button>
+<button class="fab" id="tipFab" onclick="openPanel()">+ Tip toevoegen</button>
+<button class="fab" id="weekendFab" onclick="openWeekendPanel()" style="display:none">Weekendje toevoegen</button>
 <div class="overlay" id="overlay" onclick="closeAllPanels()"></div>
 
-<div class="tip-panel" id="tipPanel">
+<div class="tip-panel" id="tipPanel" role="dialog" aria-modal="true" aria-labelledby="tipPanelTitle">
   <div class="panel-hdr">
-    <span class="panel-title">✨ Tip toevoegen via AI</span>
-    <button class="panel-close" onclick="closeAllPanels()">✕</button>
+    <span class="panel-title" id="tipPanelTitle">Tip toevoegen via AI</span>
+    <button class="panel-close" onclick="closeAllPanels()" aria-label="Sluiten">✕</button>
   </div>
   <p class="panel-sub">Beschrijf een wandeling, camperplaats, restaurant of opmerking voor de reis die nu open staat. De AI koppelt het aan de juiste dag.</p>
-  <textarea class="panel-input" id="tipInput" placeholder="bijv. 'Bij Malham Cove altijd voor 9u starten'"></textarea>
-  <input type="password" class="panel-input" id="tipPassword" placeholder="Wachtwoord" style="min-height:unset;margin-top:.6rem;" />
+  <textarea class="panel-input" id="tipInput" aria-label="Je tip" placeholder="bijv. 'Bij Malham Cove altijd voor 9u starten'"></textarea>
+  <input type="password" class="panel-input" id="tipPassword" aria-label="Wachtwoord" placeholder="Wachtwoord" />
   <div class="panel-row">
     <div class="panel-status" id="tipStatus"></div>
     <button class="panel-btn" id="tipBtn" onclick="submitTip()">Toevoegen</button>
   </div>
 </div>
 
-<div class="tip-panel" id="newTripPanel">
+<div class="tip-panel" id="newTripPanel" role="dialog" aria-modal="true" aria-labelledby="newTripPanelTitle">
   <div class="panel-hdr">
-    <span class="panel-title">🧭 Nieuwe reis toevoegen</span>
-    <button class="panel-close" onclick="closeAllPanels()">✕</button>
+    <span class="panel-title" id="newTripPanelTitle">Nieuwe reis toevoegen</span>
+    <button class="panel-close" onclick="closeAllPanels()" aria-label="Sluiten">✕</button>
   </div>
   <p class="panel-sub">Vertel waar de reis naartoe gaat en beantwoord een paar vragen — de AI genereert een volledige dagroute in dezelfde stijl.</p>
 
   <div class="form-row">
-    <label>Naar waar?</label>
+    <label for="ntBestemming">Naar waar?</label>
     <input type="text" id="ntBestemming" placeholder="bijv. Zweden, Noorwegen, Kroatië...">
   </div>
   <div class="form-row">
-    <label>Wanneer (maand/jaar)?</label>
+    <label for="ntWanneer">Wanneer (maand/jaar)?</label>
     <input type="text" id="ntWanneer" placeholder="bijv. augustus 2028">
   </div>
   <div class="form-row">
-    <label>Gaat Brooklyn mee?</label>
-    <div class="radio-group">
+    <label id="ntBrooklynLbl">Gaat Brooklyn mee?</label>
+    <div class="radio-group" role="radiogroup" aria-labelledby="ntBrooklynLbl">
       <label><input type="radio" name="ntBrooklyn" value="ja" checked> Ja</label>
       <label><input type="radio" name="ntBrooklyn" value="nee"> Nee</label>
     </div>
   </div>
   <div class="form-row">
-    <label>Met de camper of het vliegtuig?</label>
-    <div class="radio-group">
+    <label id="ntVervoerLbl">Met de camper of het vliegtuig?</label>
+    <div class="radio-group" role="radiogroup" aria-labelledby="ntVervoerLbl">
       <label><input type="radio" name="ntVervoer" value="camper" checked> Camper</label>
       <label><input type="radio" name="ntVervoer" value="vliegtuig"> Vliegtuig</label>
     </div>
   </div>
   <div class="form-row">
-    <label>Periode (aantal dagen of data)</label>
+    <label for="ntPeriode">Periode (aantal dagen of data)</label>
     <input type="text" id="ntPeriode" placeholder="bijv. 14 dagen, of 3 t/m 17 augustus">
   </div>
   <div class="form-row">
-    <label>Wachtwoord</label>
+    <label for="ntPassword">Wachtwoord</label>
     <input type="password" id="ntPassword" placeholder="Wachtwoord">
   </div>
 
@@ -1314,14 +1364,14 @@
   </div>
 </div>
 
-<div class="tip-panel" id="newWeekendPanel">
+<div class="tip-panel" id="newWeekendPanel" role="dialog" aria-modal="true" aria-labelledby="newWeekendPanelTitle">
   <div class="panel-hdr">
-    <span class="panel-title">✨ Weekendje toevoegen via AI</span>
-    <button class="panel-close" onclick="closeAllPanels()">✕</button>
+    <span class="panel-title" id="newWeekendPanelTitle">Weekendje toevoegen via AI</span>
+    <button class="panel-close" onclick="closeAllPanels()" aria-label="Sluiten">✕</button>
   </div>
   <p class="panel-sub">Typ een zoekterm, streek of wens (bijv. "Eifel", "bergen met de hond, max 2 uur rijden", "kustwandeling België") — de AI zoekt een passende bestemming met camping, wandeling van 8–15km en rijtijd vanaf Dordrecht.</p>
-  <textarea class="panel-input" id="weekendInput" placeholder="bijv. 'Ardennen, rustig, met bosrijke wandeling'"></textarea>
-  <input type="password" class="panel-input" id="weekendPassword" placeholder="Wachtwoord" style="min-height:unset;margin-top:.6rem;" />
+  <textarea class="panel-input" id="weekendInput" aria-label="Zoekterm of wens" placeholder="bijv. 'Ardennen, rustig, met bosrijke wandeling'"></textarea>
+  <input type="password" class="panel-input" id="weekendPassword" aria-label="Wachtwoord" placeholder="Wachtwoord" />
   <div class="panel-row">
     <div class="panel-status" id="weekendStatus"></div>
     <button class="panel-btn" id="weekendBtn" onclick="submitNewWeekend()">Genereer weekendje</button>
@@ -1379,7 +1429,8 @@ let currentTrip = 'italy';
 function switchTab(tripId) {
   currentTrip = tripId;
   document.querySelectorAll('.trip-view').forEach(v => v.classList.toggle('active', v.dataset.trip === tripId));
-  document.querySelectorAll('.tab-btn[data-tab]').forEach(b => b.classList.toggle('active', b.dataset.tab === tripId));
+  document.querySelectorAll('.tab-btn[data-tab]').forEach(b => { const on = b.dataset.tab === tripId; b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on)); });
+  document.querySelectorAll(`.trip-view[data-trip="${tripId}"] .header-map`).forEach(m => m._refit && requestAnimationFrame(m._refit));
   // 'weekend' is een statische bestemmingenlijst zonder dagen — daar hoort geen dag-tip bij,
   // maar wel een eigen AI-generator voor nieuwe bestemmingen
   const isWeekend = tripId === 'weekend';
@@ -1396,6 +1447,8 @@ function toggle(card, e) {
   const open = !body.classList.contains('open');
   body.classList.toggle('open', open);
   card.classList.toggle('open', open);
+  const hdr = card.querySelector('.day-header');
+  if (hdr) hdr.setAttribute('aria-expanded', String(open));
   if (open) injectMap(card);
 }
 
@@ -1404,7 +1457,7 @@ function toggleAll(btn) {
   const nowOpen = !view.dataset.allOpen || view.dataset.allOpen === 'false';
   view.dataset.allOpen = nowOpen ? 'true' : 'false';
   view.querySelectorAll('.day-body').forEach(b => b.classList.toggle('open', nowOpen));
-  view.querySelectorAll('.day-card').forEach(c => c.classList.toggle('open', nowOpen));
+  view.querySelectorAll('.day-card').forEach(c => { c.classList.toggle('open', nowOpen); c.querySelector('.day-header')?.setAttribute('aria-expanded', String(nowOpen)); });
   btn.textContent = nowOpen ? 'Alles inklappen' : 'Alles uitklappen';
 }
 
@@ -1446,8 +1499,8 @@ function openWeekendPanel() {
 function renderTip(tip) {
   const date = tip.ts ? new Date(tip.ts).toLocaleDateString('nl-NL', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
   return `<div class="ai-tip-box" id="${tip.id}">
-    <button class="ai-tip-del" onclick="deleteTip('${tip.tripId}','${tip.id}')" title="Verwijderen">×</button>
-    <div class="ai-tip-title">${tip.tipTitle || '💡 Tip'}</div>
+    <button class="ai-tip-del" onclick="deleteTip('${tip.tripId}','${tip.id}')" title="Verwijderen" aria-label="Tip verwijderen">×</button>
+    <div class="ai-tip-title">${stripEmoji(tip.tipTitle) || 'Tip'}</div>
     <div class="ai-tip-content">${tip.tipContent || tip.text || ''}</div>
     <span class="ai-tip-meta">${date}</span>
   </div>`;
@@ -1484,10 +1537,10 @@ async function submitTip() {
   const status  = document.getElementById('tipStatus');
   const inputVal = elInput.value.trim();
   const pwVal    = elPw.value;
-  if (!inputVal) { status.textContent = '⚠️ Voer een tip in'; return; }
-  if (!pwVal)    { status.textContent = '⚠️ Voer het wachtwoord in'; return; }
+  if (!inputVal) { status.textContent = 'Voer een tip in'; return; }
+  if (!pwVal)    { status.textContent = 'Voer het wachtwoord in'; return; }
   btn.disabled = true;
-  status.textContent = '⏳ AI verwerkt je tip…';
+  status.textContent = 'AI verwerkt je tip…';
   try {
     const r = await fetch('/api/tips', {
       method: 'POST',
@@ -1506,7 +1559,7 @@ async function submitTip() {
     elPw.value = '';
     setTimeout(closeAllPanels, 1800);
   } catch (e) {
-    status.textContent = '⚠️ Fout: ' + e.message;
+    status.textContent = 'Fout: ' + e.message;
   } finally {
     btn.disabled = false;
   }
@@ -1527,11 +1580,11 @@ async function submitNewTrip() {
   const status = document.getElementById('ntStatus');
   const btn = document.getElementById('ntBtn');
 
-  if (!bestemming || !wanneer || !periode) { status.textContent = '⚠️ Vul bestemming, wanneer en periode in'; return; }
-  if (!password) { status.textContent = '⚠️ Voer het wachtwoord in'; return; }
+  if (!bestemming || !wanneer || !periode) { status.textContent = 'Vul bestemming, wanneer en periode in'; return; }
+  if (!password) { status.textContent = 'Voer het wachtwoord in'; return; }
 
   btn.disabled = true;
-  status.textContent = '⏳ Stap 1: AI maakt het grove plan…';
+  status.textContent = 'Stap 1: AI maakt het grove plan…';
   try {
     const base = { bestemming, wanneer, brooklyn, vervoer, periode, password };
     const post = async body => {
@@ -1545,13 +1598,13 @@ async function submitNewTrip() {
     const phases = [];
     let prevDay = null;
     for (let i = 0; i < outline.phases.length; i++) {
-      status.textContent = `⏳ Stap ${i + 2}/${outline.phases.length + 2}: fase ${i + 1} van ${outline.phases.length} uitwerken…`;
+      status.textContent = `Stap ${i + 2}/${outline.phases.length + 2}: fase ${i + 1} van ${outline.phases.length} uitwerken…`;
       const { days } = await post({ step: 'phase', outline, phaseIndex: i, prevDay });
       const ph = outline.phases[i];
       phases.push({ label: ph.label, dayRange: `Dag ${ph.startDay}–${ph.endDay}`, days });
       prevDay = days[days.length - 1];
     }
-    status.textContent = '⏳ Opslaan…';
+    status.textContent = 'Opslaan…';
     const { phases: _p, totalDays, ...head } = outline;
     const r = await post({ step: 'save', trip: { ...head, phases } });
     const trip = r;
@@ -1560,12 +1613,14 @@ async function submitNewTrip() {
     status.textContent = '✓ Reis toegevoegd!';
     setTimeout(closeAllPanels, 1200);
   } catch (e) {
-    status.textContent = '⚠️ Fout: ' + e.message;
+    status.textContent = 'Fout: ' + e.message;
   } finally {
     btn.disabled = false;
   }
 }
 
+// Emoji uit door AI gegenereerde labels; de tekst blijft
+function stripEmoji(s) { return String(s || '').replace(/(\p{Extended_Pictographic}|\p{Regional_Indicator})\uFE0F?\s*/gu, '').trim(); }
 function esc(s) { return (s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
 function linkify(s) {
   return esc(s).replace(/(https?:\/\/[^\s<]+)/g, url => `<a href="${url}" target="_blank" rel="noopener">${url}</a>`);
@@ -1594,18 +1649,18 @@ function addMaps() {
     if (!q) return;
     let body = card.querySelector('.dest-body');
     if (!body) {
-      card.insertAdjacentHTML('beforeend', '<div class="dest-toggle" onclick="toggleDest(this)"><span class="chevron">▼</span> Meer info</div><div class="dest-body"></div>');
+      card.insertAdjacentHTML('beforeend', '<button type="button" class="dest-toggle" onclick="toggleDest(this)"><span class="chevron">▼</span> Meer info</button><div class="dest-body"></div>');
       body = card.querySelector('.dest-body');
     }
     const enc = encodeURIComponent(q);
-    body.insertAdjacentHTML('afterbegin', `<div class="dest-map"><iframe title="Kaart ${esc(q)}" data-src="https://www.google.com/maps?q=${enc}&output=embed&hl=nl" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe><a href="https://www.google.com/maps/dir/?api=1&origin=Dordrecht&destination=${enc}" target="_blank" rel="noopener">🧭 Route vanaf Dordrecht ↗</a></div>`);
+    body.insertAdjacentHTML('afterbegin', `<div class="dest-map"><iframe title="Kaart ${esc(q)}" data-src="https://www.google.com/maps?q=${enc}&output=embed&hl=nl" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe><a href="https://www.google.com/maps/dir/?api=1&origin=Dordrecht&destination=${enc}" target="_blank" rel="noopener">Route vanaf Dordrecht</a></div>`);
   });
 }
 function ratingBadge(r, n) {
-  return r ? ` <span class="dest-rating" title="Review op Campz">⭐ ${r}${n ? ' <small>(' + n + ')</small>' : ''}</span>` : '';
+  return r ? ` <span class="dest-rating" title="Review op Campz">Campz ${r}${n ? ' <small>(' + n + ')</small>' : ''}</span>` : '';
 }
 function gmapsLink(name) {
-  return ` <a class="dest-gmaps" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(name)}" target="_blank" rel="noopener" title="Google Maps-reviews">Google ↗</a>`;
+  return ` <a class="dest-gmaps" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(name)}" target="_blank" rel="noopener" title="Google Maps-reviews">Google</a>`;
 }
 
 // Google-reviews: haalt per camping/camperplaats het Google-cijfer op (via /api/gplace), pas als de regel in beeld komt
@@ -1627,7 +1682,7 @@ async function fillGoogle(a) {
     if (!d || !d.ok) return;
     if (/^https:\/\//.test(d.url || '')) a.href = d.url;
     a.className = 'dest-gmaps dest-grating';
-    a.innerHTML = 'Google ⭐ ' + d.rating + ' <small>(' + d.count + ')</small>';
+    a.innerHTML = 'Google ' + d.rating + ' <small>(' + d.count + ')</small>';
     a.title = 'Google Maps: ' + (d.name || name);
   } catch (e) {}
 }
@@ -1643,16 +1698,27 @@ function observeGoogle() {
 
 // Weersverwachting (Xweather via /api/weather), lazy per kaart
 const WX_COUNTRY = { nl: 'nl', nederland: 'nl', duitsland: 'de', 'belgië': 'be', belgie: 'be', luxemburg: 'lu', frankrijk: 'fr' };
+const WX_CLOUD = '<path d="M7 18h10a4 4 0 0 0 .6-7.96A6 6 0 0 0 6.2 11.1 3.5 3.5 0 0 0 7 18z"/>';
+const WX_SVG = {
+  storm: WX_CLOUD + '<path d="M12 13l-2 4h3l-2 4"/>',
+  snow: WX_CLOUD.replace('18z', '15z').replace('M7 18h10', 'M7 15h10') + '<path d="M9 19h.01M12 21h.01M15 19h.01"/>',
+  rain: WX_CLOUD.replace('18z', '15z').replace('M7 18h10', 'M7 15h10') + '<path d="M9 18l-1 3M13 18l-1 3M17 18l-1 3"/>',
+  fog: '<path d="M4 9h16M6 13h12M4 17h16"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/>',
+  moon: '<path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/>',
+  partly: '<path d="M8 3v1.5M3 8h1.5M4.5 4.5l1 1M11.5 4.5l-1 1"/><path d="M5.5 10a3 3 0 0 1 5.3-2.4"/>' + WX_CLOUD.replace('M7 18h10a4 4 0 0 0 .6-7.96A6 6 0 0 0 6.2 11.1 3.5 3.5 0 0 0 7 18z', 'M9 20h8a3.5 3.5 0 0 0 .5-6.96A5 5 0 0 0 8.2 13.6 3.2 3.2 0 0 0 9 20z'),
+  cloud: WX_CLOUD,
+};
 function wxIcon(icon, text) {
   const k = String(icon || '').toLowerCase();
-  if (/tstorm/.test(k)) return '⛈️';
-  if (/snow|sleet|flurr|wintry/.test(k)) return '❄️';
-  if (/rain|shower|drizzle/.test(k)) return '🌧️';
-  if (/fog|haze|mist/.test(k)) return '🌫️';
-  if (/^(clear|sunny|fair)/.test(k)) return k.startsWith('clear') && /n\./.test(k) ? '🌙' : '☀️';
-  if (/^(pcloudy|mcloudy|pcloudyr|mcloudyr)/.test(k) || /partly|mostly sunny/i.test(text || '')) return '⛅';
-  if (/cloud|ovc/.test(k)) return '☁️';
-  return '🌡️';
+  let key = 'cloud';
+  if (/tstorm/.test(k)) key = 'storm';
+  else if (/snow|sleet|flurr|wintry/.test(k)) key = 'snow';
+  else if (/rain|shower|drizzle/.test(k)) key = 'rain';
+  else if (/fog|haze|mist/.test(k)) key = 'fog';
+  else if (/^(clear|sunny|fair)/.test(k)) key = k.startsWith('clear') && /n\./.test(k) ? 'moon' : 'sun';
+  else if (/^(pcloudy|mcloudy|pcloudyr|mcloudyr)/.test(k) || /partly|mostly sunny/i.test(text || '')) key = 'partly';
+  return '<svg class="wx-ico" viewBox="0 0 24 24" aria-hidden="true">' + WX_SVG[key] + '</svg>';
 }
 async function fillWeather(el) {
   if (el.dataset.done) return;
@@ -1666,13 +1732,13 @@ async function fillWeather(el) {
       if (r && r.ok) { try { sessionStorage.setItem('w:' + q, JSON.stringify(d)); } catch (e) {} }
     }
     const r = d.r;
-    if (!r || !r.ok) { el.innerHTML = '<div class="wx-title">🌤️ Weer niet beschikbaar <small>(' + esc((r && r.reason) || 'geen antwoord') + ')</small></div>'; return; }
+    if (!r || !r.ok) { el.innerHTML = '<div class="wx-title">Weer niet beschikbaar <small>(' + esc((r && r.reason) || 'geen antwoord') + ')</small></div>'; return; }
     const dn = ['zo', 'ma', 'di', 'wo', 'do', 'vr', 'za'];
-    el.innerHTML = '<div class="wx-title">🌤️ Weer ' + esc(el.dataset.place) + '</div><div class="wx-days">' + r.days.map(x => {
+    el.innerHTML = '<div class="wx-title">Weer ' + esc(el.dataset.place) + '</div><div class="wx-days">' + r.days.map(x => {
       const dt = new Date(x.date); const wd = dt.getDay();
-      return `<div class="wx-day${wd === 6 || wd === 0 ? ' wx-we' : ''}" title="${esc(x.text || '')}"><div class="wx-d">${dn[wd]} ${dt.getDate()}</div><div class="wx-i">${wxIcon(x.icon, x.text)}</div><div class="wx-t"><b>${Math.round(x.max)}°</b> <span>${Math.round(x.min)}°</span></div><div class="wx-p">${x.pop != null ? '💧' + Math.round(x.pop) + '%' : ''}${x.wind != null ? ' · 💨' + Math.round(x.wind) : ''}</div></div>`;
+      return `<div class="wx-day${wd === 6 || wd === 0 ? ' wx-we' : ''}" title="${esc(x.text || '')}"><div class="wx-d">${dn[wd]} ${dt.getDate()}</div><div class="wx-i">${wxIcon(x.icon, x.text)}</div><div class="wx-t"><b>${Math.round(x.max)}°</b> <span>${Math.round(x.min)}°</span></div><div class="wx-p">${x.pop != null ? Math.round(x.pop) + '% regen' : ''}${x.pop != null && x.wind != null ? '<br>' : ''}${x.wind != null ? 'wind ' + Math.round(x.wind) : ''}</div></div>`;
     }).join('') + '</div>';
-  } catch (e) { el.innerHTML = '<div class="wx-title">🌤️ Weer niet beschikbaar <small>(' + esc(e.message || 'fout') + ')</small></div>'; }
+  } catch (e) { el.innerHTML = '<div class="wx-title">Weer niet beschikbaar <small>(' + esc(e.message || 'fout') + ')</small></div>'; }
 }
 let wxObserver = null;
 function addWeather() {
@@ -1699,7 +1765,7 @@ function plekRow(icon, label, name, url, r, n) {
 }
 function supermarktRow(d) {
   if (!d.supermarkt) return '';
-  return `<div class="dest-row dest-supermarkt"><span class="dest-icon">🛒</span><span><strong>Supermarkt:</strong> ${esc(d.supermarkt)}${d.fietsAfstand ? ' — 🚲 ' + esc(d.fietsAfstand) : ''}</span></div>`;
+  return `<div class="dest-row dest-supermarkt"><span class="dest-icon"></span><span><strong>Supermarkt:</strong> ${esc(d.supermarkt)}${d.fietsAfstand ? ', fietsen ' + esc(d.fietsAfstand) : ''}</span></div>`;
 }
 // Vaste kaarten (HTML) krijgen hun supermarkt-regel uit weekends-extra.json, per kaarttitel
 async function loadStaticExtras() {
@@ -1717,22 +1783,22 @@ function renderDestCard(dest) {
   const hasExtra = dest.extra && dest.extra.trim();
   const hasInput = dest.input && dest.input.trim();
   const bodyHtml = (hasExtra || hasInput) ? `
-      <div class="dest-toggle" onclick="toggleDest(this)"><span class="chevron">▼</span> Meer info</div>
+      <button type="button" class="dest-toggle" onclick="toggleDest(this)"><span class="chevron">▼</span> Meer info</button>
       <div class="dest-body">
         ${hasExtra ? `<div class="info-box box-tip"><strong>Extra:</strong> ${esc(dest.extra)}</div>` : ''}
         ${hasInput ? `<div class="dest-original"><strong>Oorspronkelijke invoer</strong>${linkify(dest.input)}</div>` : ''}
       </div>` : '';
   return `<div class="dest-card" id="${dest.id}">
-      <button class="dest-del" onclick="deleteWeekend('${dest.id}')" title="Verwijderen">×</button>
-      <span class="dest-ai-badge">✨ AI</span>
+      <button class="dest-del" onclick="deleteWeekend('${dest.id}')" title="Verwijderen" aria-label="Bestemming verwijderen">×</button>
+      <span class="dest-ai-badge">AI</span>
       <h3>${esc(dest.title)}</h3>
       <div class="dest-region">${esc(dest.region)}</div>
-      ${plekRow('🏕️', 'Camping', dest.camping, dest.campzUrl, dest.campingRating, dest.campingReviews)}
-      ${plekRow('🚐', 'Camperplaats', dest.camperplaats, dest.camperplaatsUrl, dest.camperplaatsRating, dest.camperplaatsReviews)}
-      <div class="dest-row"><span class="dest-icon">📍</span><span><strong>Plaats:</strong> ${esc(dest.plaats)}</span></div>
-      <div class="dest-row"><span class="dest-icon">🥾</span><span><strong>Wandeling:</strong> ${esc(dest.wandelNaam)} — ${esc(dest.wandelKm)}, start ${esc(dest.wandelStart)}</span></div>
+      ${plekRow('', 'Camping', dest.camping, dest.campzUrl, dest.campingRating, dest.campingReviews)}
+      ${plekRow('', 'Camperplaats', dest.camperplaats, dest.camperplaatsUrl, dest.camperplaatsRating, dest.camperplaatsReviews)}
+      <div class="dest-row"><span class="dest-icon"></span><span><strong>Plaats:</strong> ${esc(dest.plaats)}</span></div>
+      <div class="dest-row"><span class="dest-icon"></span><span><strong>Wandeling:</strong> ${esc(dest.wandelNaam)} — ${esc(dest.wandelKm)}, start ${esc(dest.wandelStart)}</span></div>
       ${supermarktRow(dest)}
-      <span class="dest-drive">🚐 ${esc(dest.rijtijd)}</span>
+      <span class="dest-drive">${esc(dest.rijtijd)}</span>
       ${bodyHtml}
     </div>`;
 }
@@ -1776,10 +1842,10 @@ async function submitNewWeekend() {
   const status = document.getElementById('weekendStatus');
   const inputVal = elInput.value.trim();
   const pwVal = elPw.value;
-  if (!inputVal) { status.textContent = '⚠️ Voer een zoekterm of wens in'; return; }
-  if (!pwVal)    { status.textContent = '⚠️ Voer het wachtwoord in'; return; }
+  if (!inputVal) { status.textContent = 'Voer een zoekterm of wens in'; return; }
+  if (!pwVal)    { status.textContent = 'Voer het wachtwoord in'; return; }
   btn.disabled = true;
-  status.textContent = '⏳ AI zoekt een bestemming…';
+  status.textContent = 'AI zoekt een bestemming…';
   try {
     const r = await fetch('/api/generate-weekend', {
       method: 'POST',
@@ -1797,7 +1863,7 @@ async function submitNewWeekend() {
     elPw.value = '';
     setTimeout(closeAllPanels, 1200);
   } catch (e) {
-    status.textContent = '⚠️ Fout: ' + e.message;
+    status.textContent = 'Fout: ' + e.message;
   } finally {
     btn.disabled = false;
   }
@@ -1817,7 +1883,11 @@ async function deleteWeekend(id) {
 // via Leaflet — de Static Maps API zit niet in dit MapTiler-plan) met een marker per
 // bezochte plek, geen lijnen ertussen. Attributielink naar MapTiler zit in de kaart zelf.
 const MAPTILER_KEY = 'C724HA9DRkbDNZM31t5Y';
-const COUNTRY_MARKER_COLOR = { italy: '#b85c2a', england: '#5a80a8', ocean: '#6aae7a' };
+// Markerkleur komt uit de tokens van de reis (--color-marker), niet uit de code
+function markerColors(el) {
+  const cs = getComputedStyle(el);
+  return { fill: cs.getPropertyValue('--color-marker').trim(), ring: cs.getPropertyValue('--color-marker-ring').trim() };
+}
 let headerMapCounter = 0;
 
 function initHeaderMap(containerId, points, theme) {
@@ -1827,19 +1897,28 @@ function initHeaderMap(containerId, points, theme) {
     scrollWheelZoom: false, dragging: false, zoomControl: false,
     doubleClickZoom: false, touchZoom: false, boxZoom: false, keyboard: false,
     attributionControl: true,
+    zoomAnimation: false, fadeAnimation: false, markerZoomAnimation: false,
   });
   L.tileLayer(`https://api.maptiler.com/maps/base-v4/{z}/{x}/{y}.png?key=${MAPTILER_KEY}`, {
     tileSize: 512, zoomOffset: -1, minZoom: 1, maxZoom: 18, crossOrigin: true,
     attribution: '<a href="https://www.maptiler.com/copyright/" target="_blank" rel="noopener">© MapTiler</a> <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OSM</a>',
   }).addTo(map);
   map.attributionControl.setPosition('bottomleft');
-  const color = COUNTRY_MARKER_COLOR[theme] || COUNTRY_MARKER_COLOR.italy;
+  const mc = markerColors(el);
   const bounds = L.latLngBounds([]);
   points.forEach(([lat, lon]) => {
-    L.circleMarker([lat, lon], { radius: 5, color: '#fff', weight: 1.5, fillColor: color, fillOpacity: 1 }).addTo(map);
+    L.circleMarker([lat, lon], { radius: 6, color: mc.ring, weight: 2, fillColor: mc.fill, fillOpacity: 1 }).addTo(map);
     bounds.extend([lat, lon]);
   });
-  if (bounds.isValid()) map.fitBounds(bounds, { padding: [12, 12], maxZoom: 8 });
+  const fit = () => { if (bounds.isValid()) map.fitBounds(bounds, { padding: [32, 32], maxZoom: 8 }); };
+  fit();
+  // de kop krijgt zijn maat pas na de grid-layout: daarna opnieuw meten en passend zoomen
+  // verborgen tabbladen hebben nog geen maat: switchTab roept dit opnieuw aan
+  el._refit = () => { map.invalidateSize(); fit(); };
+  requestAnimationFrame(el._refit);
+  // past opnieuw zodra de kop of de lettertypes zijn maat verandert
+  if ('ResizeObserver' in window) new ResizeObserver(() => el.offsetWidth && el._refit()).observe(el);
+  document.fonts?.ready.then(el._refit);
 }
 
 function injectHeaderMap(tripId, points, theme) {
@@ -1867,11 +1946,12 @@ function buildDayCardHtml(tripId, day) {
   const localId = day.id;
   const tags = (day.tags || []).map(t => `<span class="tag ${t.cls || 'tag-camper'}">${esc(t.label)}</span>`).join('');
   const boxes = (day.boxes || []).map(b => `<div class="${b.cls || 'box-tip'} info-box"><strong>${esc(b.label)}</strong> ${esc(b.text)}</div>`).join('');
-  const icon = day.type === 'rest' ? '🟢' : '🔴';
-  return `<div class="day-card" data-local-id="${esc(localId)}" onclick="toggle(this, event)">
+  const kind = day.type === 'rest' ? 'is-rest' : 'is-drive';
+  const sub = String(day.sub || '').split(/\s*·\s*/).filter(Boolean).map(esc).join(', ');
+  return `<div class="day-card ${kind}" data-local-id="${esc(localId)}" onclick="toggle(this, event)">
     <div class="day-header">
       <div class="day-num">${esc(day.num)}</div>
-      <div><div class="day-title">${icon} ${esc(day.title)}</div><div class="day-sub">${esc(day.sub || '')}</div></div>
+      <div><div class="day-title">${esc(stripEmoji(day.title))}</div><div class="day-sub">${sub}</div></div>
       <div class="day-right"><div class="day-km">${esc(day.km || '— km')}</div><div class="day-type">${esc(day.duration || '')}</div><div class="chevron">▼</div></div>
     </div>
     <div class="day-body">
@@ -1889,7 +1969,9 @@ function renderTripSection(trip) {
   }).join('\n');
 
   const totalsHtml = (trip.totals || []).map(t => `<div class="total-item"><div class="total-val">${esc(t.val)}</div><div class="total-lbl">${esc(t.lbl)}</div></div>`).join('');
-  const specsHtml = (trip.specs || []).map(s => `<span>${esc(s)}</span>`).join('');
+  const dotless = t => stripEmoji(t).split(/\s*·\s*/).filter(Boolean).join(', ');
+  const facts = [...new Set([...(trip.specs || []), ...String(trip.meta || '').split(/\s*·\s*/)].map(dotless).filter(Boolean))];
+  const factsHtml = facts.map(f => `<li>${esc(f)}</li>`).join('');
 
   const stopPoints = [];
   (trip.phases || []).forEach(phase => (phase.days || []).forEach(d => {
@@ -1905,18 +1987,20 @@ function renderTripSection(trip) {
   section.innerHTML = `
     <header>
       ${mapHtml}
-      <div class="header-label">${esc(trip.headerLabel)}</div>
-      <h1>Dordrecht <em>naar</em><br>${esc(trip.destination)}</h1>
-      <div class="header-divider"></div>
-      <p class="header-meta">${esc(trip.meta)}</p>
+      <div class="trip-head-text">
+        <h1>Dordrecht naar<br>${esc(trip.destination)}</h1>
+        ${trip.headerLabel ? `<p class="trip-when">${esc(dotless(trip.headerLabel))}</p>` : ''}
+        ${trip.barText ? `<p class="trip-lede">${esc(dotless(trip.barText))}</p>` : ''}
+        ${factsHtml ? `<ul class="trip-facts">${factsHtml}</ul>` : ''}
+      </div>
     </header>
-    <div class="oktober-bar">${esc(trip.barText || '')}</div>
-    <div class="specs-bar">${specsHtml}</div>
     <div class="container">
-      <div class="controls"><button class="ctrl-btn" onclick="toggleAll(this)">Alles uitklappen</button> <button class="ctrl-btn" onclick="deleteTrip('${trip.id}')">🗑 Reis verwijderen</button></div>
-      <div class="legend">
-        <div class="legend-item"><div class="dot dot-drive"></div> Rijdag</div>
-        <div class="legend-item"><div class="dot dot-rest"></div> Rustdag / verblijf</div>
+      <div class="trip-toolbar">
+        <div class="legend">
+          <div class="legend-item"><div class="dot dot-drive"></div> Rijdag</div>
+          <div class="legend-item"><div class="dot dot-rest"></div> Rustdag / verblijf</div>
+        </div>
+        <div class="controls"><button class="ctrl-btn" onclick="toggleAll(this)">Alles uitklappen</button> <button class="ctrl-btn" onclick="deleteTrip('${trip.id}')">Reis verwijderen</button></div>
       </div>
       ${phasesHtml}
       <div class="totals">${totalsHtml}</div>
@@ -1944,7 +2028,7 @@ function addTripTab(trip) {
   const btn = document.createElement('button');
   btn.className = 'tab-btn';
   btn.dataset.tab = trip.id;
-  btn.textContent = trip.tabLabel || ('🧭 ' + trip.destination);
+  btn.textContent = stripEmoji(trip.tabLabel || trip.destination);
   btn.onclick = () => switchTab(trip.id);
   document.getElementById('customTabs').appendChild(btn);
 }
@@ -1957,6 +2041,16 @@ function initTripView(view) {
     if (!localId) return;
     card.dataset.localId = localId;
   });
+  view.querySelectorAll('.day-header:not([tabindex])').forEach(hdr => {
+    hdr.tabIndex = 0;
+    hdr.setAttribute('role', 'button');
+    hdr.setAttribute('aria-expanded', String(hdr.closest('.day-card').classList.contains('open')));
+    hdr.addEventListener('keydown', e => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      e.preventDefault();
+      toggle(hdr.closest('.day-card'), null);
+    });
+  });
   view.querySelectorAll('.day-body').forEach(body => {
     if (body.querySelector('.notes-section')) return; // al geïnitialiseerd
     const card = body.closest('.day-card');
@@ -1965,7 +2059,7 @@ function initTripView(view) {
 
     const label = document.createElement('div');
     label.className = 'ai-tips-label';
-    label.textContent = '🌿 Tips van de community';
+    label.textContent = 'Tips van de community';
     const container = document.createElement('div');
     container.className = 'ai-tips-container';
     body.appendChild(label);
@@ -1975,7 +2069,7 @@ function initTripView(view) {
     const section = document.createElement('div');
     section.className = 'notes-section';
     section.innerHTML = `
-      <div class="notes-label">✏️ Mijn notities</div>
+      <div class="notes-label">Mijn notities</div>
       <textarea class="notes-textarea" placeholder="Persoonlijke notities, boekingen, herinneringen…">${saved}</textarea>
       <div class="notes-save-row">
         <span class="notes-saved-msg">✓ Opgeslagen</span>
