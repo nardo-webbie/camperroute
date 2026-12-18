@@ -144,6 +144,13 @@ p { text-wrap: pretty; }
 .phase-line { flex: 1; height: 1px; background: var(--color-rule); align-self: center; }
 .phase-days { font-size: var(--text-sm); color: var(--color-muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
 
+/* ── Campz verversen (weekendjes) ──────────────────────────────────── */
+.campz-bar { display: flex; flex-wrap: wrap; gap: var(--space-sm); align-items: center; padding: var(--space-sm) 0; font-size: var(--text-sm); color: var(--color-muted); }
+.campz-bar button { min-height: 40px; padding: 0 var(--space-md); background: transparent; border: 1px solid var(--color-rule-strong); border-radius: var(--radius-control); color: var(--color-ink); font: inherit; font-weight: 500; cursor: pointer; }
+.campz-bar button:hover { background: var(--color-hover); }
+.campz-bar button:disabled { opacity: 0.45; cursor: wait; }
+.dest-nieuw { margin: var(--space-xs) 0; padding: var(--space-xs) var(--space-sm); font-size: var(--text-sm); border-left: 3px solid var(--color-accent); background: var(--color-hover); border-radius: var(--radius-control); }
+
 .day-card { border-top: 1px solid var(--color-rule); transition: background-color var(--dur-micro) var(--ease-out); }
 .day-card:has(+ .phase-header), .day-card:has(+ .totals), .day-card:last-of-type { border-bottom: 1px solid var(--color-rule); }
 .day-card:hover { background: var(--color-hover); }
@@ -1193,6 +1200,7 @@ textarea.panel-input { min-height: 96px; resize: vertical; }
   </div>
 </header>
 
+<div class="campz-bar"><button id="campzRefreshBtn" onclick="refreshAllCampz()">🔄 Campz-gegevens verversen</button><span id="campzRefreshStatus"></span></div>
 <div class="container">
   <div class="dest-grid" id="destGrid">
 
@@ -1802,6 +1810,70 @@ function renderDestCard(dest) {
       ${bodyHtml}
     </div>`;
 }
+
+// ─── Campz verversen: loopt alle weekendjes na op nieuwe reviews / betere plekken ───
+function campzRowOf(card, label) {
+  return [...card.querySelectorAll('.dest-row')].find(r => r.querySelector('strong')?.textContent.replace(':', '').trim() === label);
+}
+function applyCampzRefresh(card, r) {
+  if (!r) return;
+  [['Camping', r.camping], ['Camperplaats', r.camperplaats]].forEach(([label, v]) => {
+    const row = campzRowOf(card, label);
+    if (!row || !v || !v.rating) return;
+    row.querySelector('.dest-rating')?.remove();
+    const anchor = row.querySelector('a:not(.dest-gmaps)');
+    const html = ratingBadge(v.rating, v.reviews);
+    if (anchor) anchor.insertAdjacentHTML('afterend', html); else row.querySelector('span:last-child')?.insertAdjacentHTML('beforeend', html);
+  });
+  card.querySelector('.dest-nieuw')?.remove();
+  if (r.nieuw && r.nieuw.length) {
+    const items = r.nieuw.map(x => `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.naam)}</a> (${x.type}${x.rating ? ', ⭐ ' + x.rating : ''}${x.reviews ? ' · ' + x.reviews + ' reviews' : ''})`).join('<br>');
+    const date = r.updatedAt ? new Date(r.updatedAt).toLocaleDateString('nl-NL') : '';
+    const host = card.querySelector('.dest-drive');
+    host?.insertAdjacentHTML('beforebegin', `<div class="dest-nieuw"><strong>🆕 Ook in Campz${date ? ' (' + date + ')' : ''}:</strong><br>${items}</div>`);
+  }
+}
+async function loadCampzRefresh() {
+  try {
+    const all = await fetch('/api/refresh-campz').then(r => { if (!r.ok) throw new Error(); return r.json(); });
+    document.querySelectorAll('#destGrid .dest-card').forEach(card => {
+      const title = card.querySelector('h3')?.textContent.trim();
+      if (all[title]) applyCampzRefresh(card, all[title]);
+    });
+  } catch (e) { /* stil falen */ }
+}
+function cardCampzInput(card) {
+  const row = l => campzRowOf(card, l);
+  const nm = (r) => { const a = r?.querySelector('a:not(.dest-gmaps)'); return { name: a ? a.textContent.trim() : (r?.querySelector('span:last-child')?.textContent.replace(/^[^:]*:\s*/, '').replace(/⭐.*$/, '').trim() || ''), url: a && /campz\.app/.test(a.href) ? a.href : '' }; };
+  const c = nm(row('Camping')), p = nm(row('Camperplaats'));
+  return {
+    title: card.querySelector('h3')?.textContent.trim(),
+    region: card.querySelector('.dest-region')?.textContent.trim(),
+    plaats: (row('Plaats')?.textContent || '').replace(/^.*?Plaats:\s*/, '').trim(),
+    camping: c.name, campzUrl: c.url, camperplaats: p.name, camperplaatsUrl: p.url,
+  };
+}
+async function refreshAllCampz() {
+  const btn = document.getElementById('campzRefreshBtn');
+  const st = document.getElementById('campzRefreshStatus');
+  const password = prompt('Wachtwoord:');
+  if (!password) return;
+  const cards = [...document.querySelectorAll('#destGrid .dest-card')];
+  btn.disabled = true;
+  let ok = 0, fail = 0, nieuw = 0, lastErr = '';
+  for (let i = 0; i < cards.length; i++) {
+    const input = cardCampzInput(cards[i]);
+    st.textContent = `⏳ ${i + 1}/${cards.length}: ${input.title}…`;
+    try {
+      const r = await fetch('/api/refresh-campz', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...input, password }) });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) { if (r.status === 401 || r.status === 503) { st.textContent = '⚠️ ' + (d.error || r.status); btn.disabled = false; return; } throw new Error(d.error || r.status); }
+      applyCampzRefresh(cards[i], d); ok++; nieuw += (d.nieuw || []).length;
+    } catch (e) { fail++; lastErr = e.message; }
+  }
+  st.textContent = `✓ ${ok} bijgewerkt, ${nieuw} nieuwe tips${fail ? `, ${fail} mislukt (${lastErr.slice(0, 80)})` : ''}`;
+  btn.disabled = false;
+}
 async function loadCustomWeekends() {
   try {
     const dests = await fetch('/api/generate-weekend').then(r => { if (!r.ok) throw new Error(); return r.json(); });
@@ -2107,7 +2179,8 @@ async function loadCustomTrips() {
 loadCustomTrips();
 sortDestCards();
 loadStaticExtras();
-loadCustomWeekends();
+loadCustomWeekends().then(loadCampzRefresh);
+
 addMaps();
 addWeather();
 observeGoogle();
