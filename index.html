@@ -1835,7 +1835,10 @@ function applyCampzRefresh(card, r) {
 }
 async function loadCampzRefresh() {
   try {
-    const all = await fetch('/api/refresh-campz').then(r => { if (!r.ok) throw new Error(); return r.json(); });
+    const getJson = u => fetch(u).then(r => { if (!r.ok) throw new Error(); return r.json(); }).catch(() => ({}));
+    const [stat, live] = await Promise.all([getJson('/campz-refresh.json'), getJson('/api/refresh-campz')]);
+    const all = { ...stat };
+    Object.entries(live || {}).forEach(([k, v]) => { if (!all[k] || (v.updatedAt || '') > (all[k].updatedAt || '')) all[k] = v; });
     document.querySelectorAll('#destGrid .dest-card').forEach(card => {
       const title = card.querySelector('h3')?.textContent.trim();
       if (all[title]) applyCampzRefresh(card, all[title]);

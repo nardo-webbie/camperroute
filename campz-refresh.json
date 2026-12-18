@@ -1,0 +1,413 @@
+{
+ "Veluwe · Kootwijk": {
+  "updatedAt": "2026-12-18T06:48:39.091586Z",
+  "nieuw": [
+   {
+    "naam": "Camping Otterlo & De Veluwe",
+    "type": "camping",
+    "rating": 4.4,
+    "reviews": 15,
+    "url": "https://app.campz.app/place/ReLTOTgxIsY7IjixJ-_GjGG3SPmImw"
+   },
+   {
+    "naam": "Camperplaats Wilp (42 Kneuterstraat)",
+    "type": "camperplaats",
+    "rating": 4.7,
+    "reviews": 24,
+    "url": "https://app.campz.app/place/RFXFUAFZkEqaLw0C5ISLJoQ8uj733A"
+   }
+  ],
+  "camping": {
+   "rating": 4.4,
+   "reviews": 13
+  },
+  "camperplaats": {
+   "rating": 4.7,
+   "reviews": 21
+  }
+ },
+ "Drents-Friese Wold": {
+  "updatedAt": "2026-12-18T06:48:39.091586Z",
+  "nieuw": [
+   {
+    "naam": "Camping Op Struun (Steenbergen)",
+    "type": "camping",
+    "rating": 4.5,
+    "reviews": 8,
+    "url": "https://app.campz.app/place/KlXgKWELTS_wlCW_mEtfeDJdH7SSmg"
+   },
+   {
+    "naam": "Mini Camping Jonkman (Lippenhuizen)",
+    "type": "camping",
+    "rating": 4.4,
+    "reviews": 5,
+    "url": "https://app.campz.app/place/pyaiRP2jYXpVzqBAR-dLw5tDmOv8gA"
+   },
+   {
+    "naam": "Camperparc Stee in Lhee (Dwingeloo)",
+    "type": "camperplaats",
+    "rating": 4.6,
+    "reviews": 25,
+    "url": "https://app.campz.app/place/9f5aGIMCKeBwhQN8trFCeKhUCuOUmg"
+   }
+  ],
+  "camping": {
+   "rating": 4.1,
+   "reviews": 3
+  },
+  "camperplaats": {
+   "rating": 4.4,
+   "reviews": 16
+  }
+ },
+ "Schouwen-Duiveland": {
+  "updatedAt": "2026-12-18T06:48:39.091586Z",
+  "nieuw": [
+   {
+    "naam": "Camping Hofstede Boterhoek 1836 (Scharendijke)",
+    "type": "camping",
+    "rating": 4.7,
+    "reviews": 13,
+    "url": "https://app.campz.app/place/J28keZBqAOoyPn7p4_FSYqYdE5Xpdw"
+   },
+   {
+    "naam": "Minicamping Zeelucht (Wissenkerke)",
+    "type": "camping",
+    "rating": 4.6,
+    "reviews": 17,
+    "url": "https://app.campz.app/place/kELTmUYIBhmE70u_7DY-f7iHg34cKg"
+   },
+   {
+    "naam": "Camperplaats Gapinge (3 Meiwerfweg)",
+    "type": "camperplaats",
+    "rating": 4.5,
+    "reviews": 13,
+    "url": "https://app.campz.app/place/1Kf4cFKpniJCPDQ6G-SStvvYCsrq"
+   }
+  ],
+  "camping": {
+   "rating": 4.6,
+   "reviews": 24
+  },
+  "camperplaats": {
+   "rating": 4.3,
+   "reviews": 30
+  }
+ },
+ "La Roche-en-Ardenne": {
+  "updatedAt": "2026-12-18T06:48:39.091586Z",
+  "nieuw": [],
+  "camping": {
+   "rating": 4.4,
+   "reviews": 20
+  },
+  "camperplaats": {
+   "rating": 3.9,
+   "reviews": 26
+  }
+ },
+ "Vaals · Zuid-Limburg": {
+  "updatedAt": "2026-12-18T06:48:39.091586Z",
+  "nieuw": [
+   {
+    "naam": "Camperplaats Aachen (11 Branderhofer Weg)",
+    "type": "camperplaats",
+    "rating": 4.7,
+    "reviews": 44,
+    "url": "https://app.campz.app/place/yJfzE6olJTlbjCFYkTC75K2-uG1ORA"
+   }
+  ],
+  "camping": {
+   "rating": 4.6,
+   "reviews": 12
+  },
+  "camperplaats": {
+   "rating": 4.1,
+   "reviews": 31
+  }
+ },
+ "Vulkaneifel · Gerolstein": {
+  "updatedAt": "2026-12-18T06:48:39.091586Z",
+  "nieuw": [
+   {
+    "naam": "Die Strumpffabrik (Kerpen)",
+    "type": "camping",
+    "rating": 4.5,
+    "reviews": 12,
+    "url": "https://app.campz.app/place/hQgObSfDtRDALfSUuPol_dJ7eVpt-Q"
+   },
+   {
+    "naam": "Waldcamping Prüm",
+    "type": "camping",
+    "rating": 4.3,
+    "reviews": 13,
+    "url": "https://app.campz.app/place/7pm6zX2BfYfDAjAOAMNN0OpDJDEsIw"
+   },
+   {
+    "naam": "Camperplaats Deudesfeld (L16)",
+    "type": "camperplaats",
+    "rating": 4.6,
+    "reviews": 31,
+    "url": "https://app.campz.app/place/pazefbMRvbLivdfZi08ZjNWn4WUjPA"
+   }
+  ],
+  "camping": {
+   "rating": 4.0,
+   "reviews": 7
+  },
+  "camperplaats": {
+   "rating": 4.5,
+   "reviews": 29
+  }
+ },
+ "Mullerthal · Consdorf": {
+  "updatedAt": "2026-12-18T06:48:39.091586Z",
+  "nieuw": [
+   {
+    "naam": "Vianden Castle Camp",
+    "type": "camping",
+    "rating": 4.6,
+    "reviews": 36,
+    "url": "https://app.campz.app/place/IB_A6zK-BLlZWcqT4esPMZGjP1D2XQ"
+   },
+   {
+    "naam": "Campingplatz Minden",
+    "type": "camping",
+    "rating": 4.5,
+    "reviews": 11,
+    "url": "https://app.campz.app/place/9yhsE-GUbwIaocudAmE-dM8GdhXOCg"
+   }
+  ],
+  "camping": {
+   "rating": 4.5,
+   "reviews": 29
+  },
+  "camperplaats": {
+   "rating": 4.3,
+   "reviews": 24
+  }
+ },
+ "Eifel · Nideggen": {
+  "updatedAt": "2026-12-18T06:48:39.091586Z",
+  "nieuw": [
+   {
+    "naam": "Campingplatz Hetzingen (Nideggen)",
+    "type": "camping",
+    "rating": 4.3,
+    "reviews": 16,
+    "url": "https://app.campz.app/place/bk1WUeGpN-3UPJjEhgwK_VlRlMYJ5g"
+   },
+   {
+    "naam": "Camp Hammer (Simmerath)",
+    "type": "camping",
+    "rating": 4.3,
+    "reviews": 15,
+    "url": "https://app.campz.app/place/ClF16vHatVFMQLautkG8DgcsJzyg0w"
+   },
+   {
+    "naam": "Camperplaats Kall (25 Kapellenstraße)",
+    "type": "camperplaats",
+    "rating": 4.6,
+    "reviews": 23,
+    "url": "https://app.campz.app/place/83iRt__Cn_VjGd8iEnxwduO90NwDrQ"
+   }
+  ],
+  "camping": {
+   "rating": null,
+   "reviews": null
+  },
+  "camperplaats": {
+   "rating": 3.8,
+   "reviews": 28
+  }
+ },
+ "Pfälzerwald · Altschlossfelsen": {
+  "updatedAt": "2026-12-18T06:48:39.091586Z",
+  "nieuw": [
+   {
+    "naam": "Camperplaats Silz (L493)",
+    "type": "camperplaats",
+    "rating": 4.5,
+    "reviews": 23,
+    "url": "https://app.campz.app/place/QultF_Mb5-anZg5kD2UNSSW05yOZ"
+   },
+   {
+    "naam": "Camperplaats Wilgartswiesen (Am Hirschhorn 12-14)",
+    "type": "camperplaats",
+    "rating": 4.3,
+    "reviews": 12,
+    "url": "https://app.campz.app/place/KayKZ2OkIrlEy9cHeLNhD6YV6Vn6Kg"
+   }
+  ],
+  "camping": {
+   "rating": 4.5,
+   "reviews": 9
+  },
+  "camperplaats": {
+   "rating": 4.2,
+   "reviews": 34
+  }
+ },
+ "Lauwersmeer · Lauwersoog": {
+  "updatedAt": "2026-12-18T06:48:39.091586Z",
+  "nieuw": [
+   {
+    "naam": "Minicamping en Theetuin Aldsyl (Bornwird)",
+    "type": "camping",
+    "rating": 4.4,
+    "reviews": 11,
+    "url": "https://app.campz.app/place/szzMtcOziozmUwX-6x_X7nM2IE2dcQ"
+   },
+   {
+    "naam": "Camping Reitdiep (Warfhuizen)",
+    "type": "camping",
+    "rating": 4.4,
+    "reviews": 10,
+    "url": "https://app.campz.app/place/gJChKjxF4pUTmkKdx4lx2HblFFSd_A"
+   }
+  ],
+  "camping": {
+   "rating": 4.3,
+   "reviews": 10
+  },
+  "camperplaats": {
+   "rating": 4.7,
+   "reviews": 22
+  }
+ },
+ "Eifel · Malsch bei Kall": {
+  "updatedAt": "2026-12-18T06:48:39.091586Z",
+  "nieuw": [
+   {
+    "naam": "Wildbach Campingplatz (Hellenthal)",
+    "type": "camping",
+    "rating": 4.5,
+    "reviews": 11,
+    "url": "https://app.campz.app/place/gDvExFSf_hT1cmQGI36qcpPIG5GDjA"
+   },
+   {
+    "naam": "Campingplatz Hetzingen (Nideggen)",
+    "type": "camping",
+    "rating": 4.3,
+    "reviews": 16,
+    "url": "https://app.campz.app/place/bk1WUeGpN-3UPJjEhgwK_VlRlMYJ5g"
+   }
+  ],
+  "camping": {
+   "rating": null,
+   "reviews": null
+  },
+  "camperplaats": {
+   "rating": 4.6,
+   "reviews": 23
+  }
+ },
+ "Hoge Venen · Vallée de la Hoëgne": {
+  "updatedAt": "2026-12-18T06:48:39.091586Z",
+  "nieuw": [
+   {
+    "naam": "Camping La Hêtraie (Büllingen)",
+    "type": "camping",
+    "rating": 4.6,
+    "reviews": 13,
+    "url": "https://app.campz.app/place/H7D39RI0mvxxjMuqz6BbDa_Y10UFrQ"
+   },
+   {
+    "naam": "Camping Mont Dragon (Baelen)",
+    "type": "camping",
+    "rating": 4.5,
+    "reviews": 21,
+    "url": "https://app.campz.app/place/K2UYBZOeIDo1kUkQw3ilkkg9i5Wpbw"
+   }
+  ],
+  "camping": {
+   "rating": null,
+   "reviews": null
+  },
+  "camperplaats": {
+   "rating": 4.2,
+   "reviews": 36
+  }
+ },
+ "Hunsrück · Geierlay": {
+  "updatedAt": "2026-12-18T06:48:39.091586Z",
+  "nieuw": [
+   {
+    "naam": "Ferienpark Gehaichnis GmbH (Leiningen)",
+    "type": "camping",
+    "rating": 4.8,
+    "reviews": 21,
+    "url": "https://app.campz.app/place/2Q_zuElGshs1ZQJC-IpFI-4XRH8VnA"
+   },
+   {
+    "naam": "Moselcampingplatz Pünderich",
+    "type": "camping",
+    "rating": 4.4,
+    "reviews": 11,
+    "url": "https://app.campz.app/place/yqmQ8h7Ma_-dEAYWmyzvZln8oaMJzg"
+   },
+   {
+    "naam": "Camperplaats Pünderich (Am Moselufer)",
+    "type": "camperplaats",
+    "rating": 4.6,
+    "reviews": 32,
+    "url": "https://app.campz.app/place/NYqZReXhsGLW3iEq1pBUguNJYIjJ"
+   }
+  ],
+  "camping": {
+   "rating": 4.1,
+   "reviews": 12
+  },
+  "camperplaats": {
+   "rating": 3.7,
+   "reviews": 29
+  }
+ },
+ "Ardennen · Ninglinspo": {
+  "updatedAt": "2026-12-18T06:48:39.091586Z",
+  "nieuw": [
+   {
+    "naam": "Camperplaats Hamoir (Rue du moulin)",
+    "type": "camperplaats",
+    "rating": 4.2,
+    "reviews": 21,
+    "url": "https://app.campz.app/place/qJT2WbIG7Wod_gsLJ_me9Cx8qg3FEA"
+   },
+   {
+    "naam": "Camperplaats Stavelot (17b Rue des Tanneries)",
+    "type": "camperplaats",
+    "rating": 4.1,
+    "reviews": 20,
+    "url": "https://app.campz.app/place/F1sAHqbxHW4pOMo3qNmR_ALSTOCn7w"
+   }
+  ],
+  "camping": {
+   "rating": 4.5,
+   "reviews": 19
+  },
+  "camperplaats": {
+   "rating": 3.7,
+   "reviews": 21
+  }
+ },
+ "Zuid-Limburg · Lotharpad bij Epen": {
+  "updatedAt": "2026-12-18T06:48:39.091586Z",
+  "nieuw": [
+   {
+    "naam": "Camperplaats Aachen (11 Branderhofer Weg)",
+    "type": "camperplaats",
+    "rating": 4.7,
+    "reviews": 44,
+    "url": "https://app.campz.app/place/yJfzE6olJTlbjCFYkTC75K2-uG1ORA"
+   }
+  ],
+  "camping": {
+   "rating": 4.6,
+   "reviews": 12
+  },
+  "camperplaats": {
+   "rating": 4.1,
+   "reviews": 31
+  }
+ }
+}
