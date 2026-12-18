@@ -95,65 +95,36 @@ function cleanCount(v, fromCampz) {
 }
 
 
-const PROMPT = `Je ververst Campz-gegevens voor één weekendbestemming. Gebruik UITSLUITEND de Campz-tools (get_place_details, find_places_near); verzin of schat nooit een cijfer.
-Stappen:
-1. Heeft de camping of camperplaats een Campz-URL (laatste deel van het pad = id), roep dan get_place_details aan voor de actuele rating (0-5) en het aantal reviews.
-2. Zoek rond de plaats (bepaal zelf de coördinaten) binnen 15 km met find_places_near, één keer met placeTypes ["campsite"] en één keer met ["motorhome_area"], overnightVerdict ["official","yes"], sortBy "rating", minReviews 5, limit 5.
-3. Neem in "nieuw" maximaal 3 plekken op die BETER of gelijk scoren dan de huidige keuze en niet dezelfde plek zijn (rating en reviews letterlijk uit Campz, met url). Is er niets beters, laat "nieuw" leeg.
-Antwoord uitsluitend met JSON: {"camping":{"rating":"","reviews":""},"camperplaats":{"rating":"","reviews":""},"nieuw":[{"naam":"","type":"camping|camperplaats","rating":"","reviews":"","url":"https://app.campz.app/place/..."}]}. Laat velden leeg als ze niet uit Campz komen.`;
-
 module.exports = async (req, res) => {
   try {
     if (req.method === 'GET') {
       res.status(200).json(await readGistFile('campz-refresh.json', {}));
       return;
     }
+    // Resultaten van een Campz-controle (door Claude uitgevoerd via de Campz-connector) opslaan
     if (req.method !== 'POST') { res.status(405).end(); return; }
-    const { password, title, region, plaats, camping, campzUrl, camperplaats, camperplaatsUrl } = req.body || {};
+    const { password, results } = req.body || {};
     if (!password || password !== process.env.TIP_PASSWORD) { res.status(401).json({ error: 'Ongeldig wachtwoord' }); return; }
-    if (!title) { res.status(400).json({ error: 'title is verplicht' }); return; }
-    if (!process.env.CAMPZ_TOKEN) { res.status(503).json({ error: 'CAMPZ_TOKEN ontbreekt in Vercel' }); return; }
-    const apiKey = process.env.ANTHROPIC_API_KEY;
-    if (!apiKey) { res.status(500).json({ error: 'ANTHROPIC_API_KEY ontbreekt' }); return; }
-
-    const user = `Bestemming: ${title} (${region || ''}, plaats: ${plaats || ''})
-Camping: ${camping || '-'} ${campzUrl || ''}
-Camperplaats: ${camperplaats || '-'} ${camperplaatsUrl || ''}`;
-    const aiRes = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      headers: {
-        'anthropic-workspace-id': process.env.ANTHROPIC_WORKSPACE_ID || 'wrkspc_01Q2r3TTRGRiovzfU84LEm1V',
-        'x-api-key': apiKey, 'anthropic-version': '2023-06-01', 'content-type': 'application/json',
-        'anthropic-beta': 'mcp-client-2025-04-04',
-      },
-      body: JSON.stringify({
-        model: 'claude-sonnet-5', max_tokens: 2000, system: PROMPT,
-        messages: [{ role: 'user', content: user }],
-        mcp_servers: [{ type: 'url', url: process.env.CAMPZ_MCP_URL || 'https://mcp.campz.app', name: 'campz', authorization_token: process.env.CAMPZ_TOKEN }],
-      }),
-    });
-    if (!aiRes.ok) { res.status(502).json({ error: 'AI-fout ' + aiRes.status + ': ' + (await aiRes.text()).slice(0, 300) }); return; }
-    const data = await aiRes.json();
-    const blocks = data.content || [];
-    if (!blocks.some(b => b.type === 'mcp_tool_result' && !b.is_error)) { res.status(502).json({ error: 'Campz gaf geen resultaat (token ongeldig?)' }); return; }
-    const texts = blocks.filter(b => b.type === 'text');
-    const raw = texts.length ? texts[texts.length - 1].text : '';
-    const jsonStr = extractJson(raw);
-    let p; try { p = JSON.parse(jsonStr); } catch (e) { p = JSON.parse(sanitizeJson(jsonStr)); }
+    if (!results || typeof results !== 'object') { res.status(400).json({ error: 'results is verplicht' }); return; }
 
     const num = (v, max) => { const n = parseFloat(v); return isFinite(n) && n > 0 && n <= max ? Math.round(n * 10) / 10 : null; };
     const side = o => ({ rating: num(o && o.rating, 5), reviews: num(o && o.reviews, 1e6) });
-    const out = {
-      updatedAt: new Date().toISOString(),
-      camping: side(p.camping), camperplaats: side(p.camperplaats),
-      nieuw: (Array.isArray(p.nieuw) ? p.nieuw : []).slice(0, 3)
-        .filter(x => x && x.naam && /^https:\/\/app\.campz\.app\//.test(x.url || ''))
-        .map(x => ({ naam: String(x.naam).slice(0, 100), type: x.type === 'camperplaats' ? 'camperplaats' : 'camping', rating: num(x.rating, 5), reviews: num(x.reviews, 1e6), url: x.url })),
-    };
+    const now = new Date().toISOString();
     const all = await readGistFile('campz-refresh.json', {});
-    all[title] = out;
+    let saved = 0;
+    for (const [title, p] of Object.entries(results)) {
+      if (!p) continue;
+      all[title] = {
+        updatedAt: now,
+        camping: side(p.camping), camperplaats: side(p.camperplaats),
+        nieuw: (Array.isArray(p.nieuw) ? p.nieuw : []).slice(0, 3)
+          .filter(x => x && x.naam && /^https:\/\/app\.campz\.app\//.test(x.url || ''))
+          .map(x => ({ naam: String(x.naam).slice(0, 100), type: x.type === 'camperplaats' ? 'camperplaats' : 'camping', rating: num(x.rating, 5), reviews: num(x.reviews, 1e6), url: x.url })),
+      };
+      saved++;
+    }
     await writeGistFile('campz-refresh.json', all);
-    res.status(200).json({ title, ...out });
+    res.status(200).json({ ok: true, saved });
   } catch (e) {
     console.error('refresh-campz fout:', e.message);
     res.status(500).json({ error: e.message });

@@ -1200,7 +1200,7 @@ textarea.panel-input { min-height: 96px; resize: vertical; }
   </div>
 </header>
 
-<div class="campz-bar"><button id="campzRefreshBtn" onclick="refreshAllCampz()">🔄 Campz-gegevens verversen</button><span id="campzRefreshStatus"></span></div>
+<div class="campz-bar"><span id="campzRefreshStatus">Campz-gegevens: nog niet gecontroleerd</span></div>
 <div class="container">
   <div class="dest-grid" id="destGrid">
 
@@ -1840,39 +1840,10 @@ async function loadCampzRefresh() {
       const title = card.querySelector('h3')?.textContent.trim();
       if (all[title]) applyCampzRefresh(card, all[title]);
     });
+    const last = Object.values(all).map(x => x.updatedAt).filter(Boolean).sort().pop();
+    const st = document.getElementById('campzRefreshStatus');
+    if (st && last) st.textContent = 'Campz-gegevens laatst gecontroleerd op ' + new Date(last).toLocaleDateString('nl-NL');
   } catch (e) { /* stil falen */ }
-}
-function cardCampzInput(card) {
-  const row = l => campzRowOf(card, l);
-  const nm = (r) => { const a = r?.querySelector('a:not(.dest-gmaps)'); return { name: a ? a.textContent.trim() : (r?.querySelector('span:last-child')?.textContent.replace(/^[^:]*:\s*/, '').replace(/⭐.*$/, '').trim() || ''), url: a && /campz\.app/.test(a.href) ? a.href : '' }; };
-  const c = nm(row('Camping')), p = nm(row('Camperplaats'));
-  return {
-    title: card.querySelector('h3')?.textContent.trim(),
-    region: card.querySelector('.dest-region')?.textContent.trim(),
-    plaats: (row('Plaats')?.textContent || '').replace(/^.*?Plaats:\s*/, '').trim(),
-    camping: c.name, campzUrl: c.url, camperplaats: p.name, camperplaatsUrl: p.url,
-  };
-}
-async function refreshAllCampz() {
-  const btn = document.getElementById('campzRefreshBtn');
-  const st = document.getElementById('campzRefreshStatus');
-  const password = prompt('Wachtwoord:');
-  if (!password) return;
-  const cards = [...document.querySelectorAll('#destGrid .dest-card')];
-  btn.disabled = true;
-  let ok = 0, fail = 0, nieuw = 0, lastErr = '';
-  for (let i = 0; i < cards.length; i++) {
-    const input = cardCampzInput(cards[i]);
-    st.textContent = `⏳ ${i + 1}/${cards.length}: ${input.title}…`;
-    try {
-      const r = await fetch('/api/refresh-campz', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...input, password }) });
-      const d = await r.json().catch(() => ({}));
-      if (!r.ok) { if (r.status === 401 || r.status === 503) { st.textContent = '⚠️ ' + (d.error || r.status); btn.disabled = false; return; } throw new Error(d.error || r.status); }
-      applyCampzRefresh(cards[i], d); ok++; nieuw += (d.nieuw || []).length;
-    } catch (e) { fail++; lastErr = e.message; }
-  }
-  st.textContent = `✓ ${ok} bijgewerkt, ${nieuw} nieuwe tips${fail ? `, ${fail} mislukt (${lastErr.slice(0, 80)})` : ''}`;
-  btn.disabled = false;
 }
 async function loadCustomWeekends() {
   try {
