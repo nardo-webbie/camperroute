@@ -1,6 +1,6 @@
 {
  "Veluwe · Kootwijk": {
-  "updatedAt": "2026-12-18T06:48:39.091586Z",
+  "updatedAt": "2026-12-18T06:50:51.804629+00:00",
   "nieuw": [
    {
     "naam": "Camping Otterlo & De Veluwe",
@@ -27,7 +27,7 @@
   }
  },
  "Drents-Friese Wold": {
-  "updatedAt": "2026-12-18T06:48:39.091586Z",
+  "updatedAt": "2026-12-18T06:50:51.804629+00:00",
   "nieuw": [
    {
     "naam": "Camping Op Struun (Steenbergen)",
@@ -61,7 +61,7 @@
   }
  },
  "Schouwen-Duiveland": {
-  "updatedAt": "2026-12-18T06:48:39.091586Z",
+  "updatedAt": "2026-12-18T06:50:51.804629+00:00",
   "nieuw": [
    {
     "naam": "Camping Hofstede Boterhoek 1836 (Scharendijke)",
@@ -95,7 +95,7 @@
   }
  },
  "La Roche-en-Ardenne": {
-  "updatedAt": "2026-12-18T06:48:39.091586Z",
+  "updatedAt": "2026-12-18T06:50:51.804629+00:00",
   "nieuw": [],
   "camping": {
    "rating": 4.4,
@@ -107,7 +107,7 @@
   }
  },
  "Vaals · Zuid-Limburg": {
-  "updatedAt": "2026-12-18T06:48:39.091586Z",
+  "updatedAt": "2026-12-18T06:50:51.804629+00:00",
   "nieuw": [
    {
     "naam": "Camperplaats Aachen (11 Branderhofer Weg)",
@@ -127,7 +127,7 @@
   }
  },
  "Vulkaneifel · Gerolstein": {
-  "updatedAt": "2026-12-18T06:48:39.091586Z",
+  "updatedAt": "2026-12-18T06:50:51.804629+00:00",
   "nieuw": [
    {
     "naam": "Die Strumpffabrik (Kerpen)",
@@ -161,7 +161,7 @@
   }
  },
  "Mullerthal · Consdorf": {
-  "updatedAt": "2026-12-18T06:48:39.091586Z",
+  "updatedAt": "2026-12-18T06:50:51.804629+00:00",
   "nieuw": [
    {
     "naam": "Vianden Castle Camp",
@@ -188,7 +188,7 @@
   }
  },
  "Eifel · Nideggen": {
-  "updatedAt": "2026-12-18T06:48:39.091586Z",
+  "updatedAt": "2026-12-18T06:50:51.804629+00:00",
   "nieuw": [
    {
     "naam": "Campingplatz Hetzingen (Nideggen)",
@@ -222,7 +222,7 @@
   }
  },
  "Pfälzerwald · Altschlossfelsen": {
-  "updatedAt": "2026-12-18T06:48:39.091586Z",
+  "updatedAt": "2026-12-18T06:50:51.804629+00:00",
   "nieuw": [
    {
     "naam": "Camperplaats Silz (L493)",
@@ -249,7 +249,7 @@
   }
  },
  "Lauwersmeer · Lauwersoog": {
-  "updatedAt": "2026-12-18T06:48:39.091586Z",
+  "updatedAt": "2026-12-18T06:50:51.804629+00:00",
   "nieuw": [
    {
     "naam": "Minicamping en Theetuin Aldsyl (Bornwird)",
@@ -276,7 +276,7 @@
   }
  },
  "Eifel · Malsch bei Kall": {
-  "updatedAt": "2026-12-18T06:48:39.091586Z",
+  "updatedAt": "2026-12-18T06:50:51.804629+00:00",
   "nieuw": [
    {
     "naam": "Wildbach Campingplatz (Hellenthal)",
@@ -303,7 +303,7 @@
   }
  },
  "Hoge Venen · Vallée de la Hoëgne": {
-  "updatedAt": "2026-12-18T06:48:39.091586Z",
+  "updatedAt": "2026-12-18T06:50:51.804629+00:00",
   "nieuw": [
    {
     "naam": "Camping La Hêtraie (Büllingen)",
@@ -330,7 +330,7 @@
   }
  },
  "Hunsrück · Geierlay": {
-  "updatedAt": "2026-12-18T06:48:39.091586Z",
+  "updatedAt": "2026-12-18T06:50:51.804629+00:00",
   "nieuw": [
    {
     "naam": "Ferienpark Gehaichnis GmbH (Leiningen)",
@@ -364,7 +364,7 @@
   }
  },
  "Ardennen · Ninglinspo": {
-  "updatedAt": "2026-12-18T06:48:39.091586Z",
+  "updatedAt": "2026-12-18T06:50:51.804629+00:00",
   "nieuw": [
    {
     "naam": "Camperplaats Hamoir (Rue du moulin)",
@@ -391,7 +391,7 @@
   }
  },
  "Zuid-Limburg · Lotharpad bij Epen": {
-  "updatedAt": "2026-12-18T06:48:39.091586Z",
+  "updatedAt": "2026-12-18T06:50:51.804629+00:00",
   "nieuw": [
    {
     "naam": "Camperplaats Aachen (11 Branderhofer Weg)",
@@ -408,6 +408,629 @@
   "camperplaats": {
    "rating": 4.1,
    "reviews": 31
+  }
+ },
+ "Teutoburgerwoud · Horn-Bad Meinberg": {
+  "updatedAt": "2026-12-18T06:50:51.804629+00:00",
+  "nieuw": [
+   {
+    "naam": "Heimatcamping Lemgo",
+    "type": "camping",
+    "rating": 4.4,
+    "reviews": 18,
+    "url": "https://app.campz.app/place/DLcUIpEFk2LAdYPF1RDDJa3OGaPQ7w"
+   },
+   {
+    "naam": "Schiedersee camping (Schieder-Schwalenberg)",
+    "type": "camping",
+    "rating": 3.7,
+    "reviews": 10,
+    "url": "https://app.campz.app/place/gU-7l5UIup6-B-uvNlrWcvDDuLP-XQ"
+   },
+   {
+    "naam": "Ferienhof Fröhling (Steinheim)",
+    "type": "camperplaats",
+    "rating": 4.7,
+    "reviews": 23,
+    "url": "https://app.campz.app/place/x_bDPFms-wOYJplxC1STyJIoSNSWCw"
+   }
+  ],
+  "camping": {
+   "rating": null,
+   "reviews": null
+  },
+  "camperplaats": {
+   "rating": 4.1,
+   "reviews": 33
+  }
+ },
+ "Friese Wouden · Bakkeveen": {
+  "updatedAt": "2026-12-18T06:50:51.804629+00:00",
+  "nieuw": [
+   {
+    "naam": "Camping Op Struun (Steenbergen)",
+    "type": "camping",
+    "rating": 4.5,
+    "reviews": 8,
+    "url": "https://app.campz.app/place/KlXgKWELTS_wlCW_mEtfeDJdH7SSmg"
+   },
+   {
+    "naam": "Mini Camping Jonkman (Lippenhuizen)",
+    "type": "camping",
+    "rating": 4.4,
+    "reviews": 5,
+    "url": "https://app.campz.app/place/pyaiRP2jYXpVzqBAR-dLw5tDmOv8gA"
+   },
+   {
+    "naam": "Camperplaats op de Meren (Jistrum)",
+    "type": "camperplaats",
+    "rating": 4.6,
+    "reviews": 11,
+    "url": "https://app.campz.app/place/LRMAw_4NjYJ6b2uf_hiXy3kwLHIdrg"
+   }
+  ],
+  "camping": {
+   "rating": 4.2,
+   "reviews": 4
+  },
+  "camperplaats": {
+   "rating": 4.4,
+   "reviews": 8
+  }
+ },
+ "Kempen · Mol aan de N70": {
+  "updatedAt": "2026-12-18T06:50:51.804629+00:00",
+  "nieuw": [
+   {
+    "naam": "De Zoete Inval (Reis naar de boer) (Arendonk)",
+    "type": "camping",
+    "rating": 4.5,
+    "reviews": 8,
+    "url": "https://app.campz.app/place/Z-em6lU4fAjaEQJETmZynttuSDO9RQ"
+   },
+   {
+    "naam": "Camping Houtum (Kasterlee)",
+    "type": "camping",
+    "rating": 4.4,
+    "reviews": 11,
+    "url": "https://app.campz.app/place/LC0HOe4rzf4Oj_whCGHnZEst72CA"
+   }
+  ],
+  "camping": {
+   "rating": 3.9,
+   "reviews": 11
+  },
+  "camperplaats": {
+   "rating": 4.2,
+   "reviews": 29
+  }
+ },
+ "Rijk van Nijmegen · Berg en Dal": {
+  "updatedAt": "2026-12-18T06:50:51.804629+00:00",
+  "nieuw": [
+   {
+    "naam": "Camping Warnsborn (Arnhem)",
+    "type": "camping",
+    "rating": 4.6,
+    "reviews": 19,
+    "url": "https://app.campz.app/place/m71Rrh20nF-LUFhWpqChx1Sih-y7iA"
+   },
+   {
+    "naam": "minicamping Achter t Hofke (Herveld)",
+    "type": "camping",
+    "rating": 4.5,
+    "reviews": 10,
+    "url": "https://app.campz.app/place/ogW0p58fk2fQKEkwXGZrWTjagZv6Pw"
+   },
+   {
+    "naam": "Camperplaats Groessen (15 Rijnstrangenweg)",
+    "type": "camperplaats",
+    "rating": 4.5,
+    "reviews": 17,
+    "url": "https://app.campz.app/place/BopT7nP2aP_q4H_rTwSg8pEPJyET8Q"
+   }
+  ],
+  "camping": {
+   "rating": 4.4,
+   "reviews": 9
+  },
+  "camperplaats": {
+   "rating": 4.4,
+   "reviews": 15
+  }
+ },
+ "Kempen · Leenderheide": {
+  "updatedAt": "2026-12-18T06:50:51.804629+00:00",
+  "nieuw": [
+   {
+    "naam": "D'n Droom minicamping (Westerhoven)",
+    "type": "camping",
+    "rating": 4.6,
+    "reviews": 16,
+    "url": "https://app.campz.app/place/2ArXLgx1Y7RZsGPCuRO4TPRTH8bqvQ"
+   },
+   {
+    "naam": "Camperplaats Croy (Aarle-Rixtel)",
+    "type": "camperplaats",
+    "rating": 4.7,
+    "reviews": 31,
+    "url": "https://app.campz.app/place/bo-VBK9j4-WBHZx-ZfsHmGRQKM4JYg"
+   },
+   {
+    "naam": "Camperplaats Anselberg (Ospel)",
+    "type": "camperplaats",
+    "rating": 4.7,
+    "reviews": 19,
+    "url": "https://app.campz.app/place/R3ht8VAOccQqy5ACkxm_dUlYXlbqRg"
+   }
+  ],
+  "camping": {
+   "rating": 4.6,
+   "reviews": 16
+  },
+  "camperplaats": {
+   "rating": 4.6,
+   "reviews": 13
+  }
+ },
+ "Veluwe · Hoenderloo": {
+  "updatedAt": "2026-12-18T06:50:51.804629+00:00",
+  "nieuw": [
+   {
+    "naam": "Camping Warnsborn (Arnhem)",
+    "type": "camping",
+    "rating": 4.6,
+    "reviews": 19,
+    "url": "https://app.campz.app/place/m71Rrh20nF-LUFhWpqChx1Sih-y7iA"
+   },
+   {
+    "naam": "Camperplaats Ouwediek (Uddel)",
+    "type": "camperplaats",
+    "rating": 4.7,
+    "reviews": 21,
+    "url": "https://app.campz.app/place/fXU-snwaP6rtT0vgIMDOSVQ1AZDJvA"
+   },
+   {
+    "naam": "RV Park the Green Corner (Lunteren)",
+    "type": "camperplaats",
+    "rating": 4.5,
+    "reviews": 17,
+    "url": "https://app.campz.app/place/jHDxU9a5tnsjbiIogO_QDtQhBIeuTg"
+   }
+  ],
+  "camping": {
+   "rating": 4.4,
+   "reviews": 15
+  },
+  "camperplaats": {
+   "rating": 3.8,
+   "reviews": 10
+  }
+ },
+ "Zwarte Woud · Gertelbach": {
+  "updatedAt": "2026-12-18T06:50:51.804629+00:00",
+  "nieuw": [
+   {
+    "naam": "Campingplatz Murhof (Ottenhöfen im Schwarzwald)",
+    "type": "camping",
+    "rating": 4.4,
+    "reviews": 30,
+    "url": "https://app.campz.app/place/aFli6RtG3MvKS1hiaw9aisZmyXEmRA"
+   },
+   {
+    "naam": "Camping Herrenwies (Forbach)",
+    "type": "camping",
+    "rating": 4.4,
+    "reviews": 16,
+    "url": "https://app.campz.app/place/14F2xnikxr8eJvw9txQ2iTE3V8EL2g"
+   },
+   {
+    "naam": "Camperplaats Renchen (28A Ullenburg Straße)",
+    "type": "camperplaats",
+    "rating": 4.4,
+    "reviews": 23,
+    "url": "https://app.campz.app/place/NJKkzEeLe5-Cvnvzn1Buvv5TrJUq"
+   }
+  ],
+  "camping": {
+   "rating": 4.3,
+   "reviews": 19
+  },
+  "camperplaats": {
+   "rating": 4.4,
+   "reviews": 36
+  }
+ },
+ "Drenthe · Grolloo": {
+  "updatedAt": "2026-12-18T06:50:51.804629+00:00",
+  "nieuw": [
+   {
+    "naam": "De Kleine Heerlijkheid (Kropswolde)",
+    "type": "camping",
+    "rating": 4.5,
+    "reviews": 11,
+    "url": "https://app.campz.app/place/c5juSw6A2TzAZHqM9ZWLrRJSLAdBig"
+   },
+   {
+    "naam": "Camping Buitengoed De Veenstede (Gieterveen)",
+    "type": "camping",
+    "rating": 4.4,
+    "reviews": 5,
+    "url": "https://app.campz.app/place/gzRPPmGxh3pohRvVK4prxe57Nf-paA"
+   },
+   {
+    "naam": "Allround Watersport Meerwijck - Bij de jachthaven (Kropswolde)",
+    "type": "camperplaats",
+    "rating": 4.6,
+    "reviews": 23,
+    "url": "https://app.campz.app/place/i6G4VM9dkfI4F0QW96DW2xWJR67ZTA"
+   }
+  ],
+  "camping": {
+   "rating": 4.4,
+   "reviews": 6
+  },
+  "camperplaats": {
+   "rating": 4.4,
+   "reviews": 14
+  }
+ },
+ "Maasduinen · Well": {
+  "updatedAt": "2026-12-18T06:50:51.804629+00:00",
+  "nieuw": [
+   {
+    "naam": "Camperplaats Heiderust (Baarlo)",
+    "type": "camping",
+    "rating": 4.6,
+    "reviews": 26,
+    "url": "https://app.campz.app/place/xX3qIQWNirEVa2gu-SN5_yGpIb923Q"
+   },
+   {
+    "naam": "Camperplaats Grashoek (7 Belgenhoek)",
+    "type": "camperplaats",
+    "rating": 4.6,
+    "reviews": 20,
+    "url": "https://app.campz.app/place/L2eFdk0Zunjecb_GXO8UCXunmxpueg"
+   }
+  ],
+  "camping": {
+   "rating": 4.5,
+   "reviews": 13
+  },
+  "camperplaats": {
+   "rating": 4.4,
+   "reviews": 24
+  }
+ },
+ "Overijssel · Hardenberg": {
+  "updatedAt": "2026-12-18T06:50:51.804629+00:00",
+  "nieuw": [
+   {
+    "naam": "Camping De Lanter Fanter (Bruchterveld)",
+    "type": "camping",
+    "rating": 4.5,
+    "reviews": 9,
+    "url": "https://app.campz.app/place/QQa1IkQfFb3DoaeXMIySfpO57qn0rw"
+   },
+   {
+    "naam": "Vechtdal Hooglanders camping (Beerze)",
+    "type": "camping",
+    "rating": 4.5,
+    "reviews": 10,
+    "url": "https://app.campz.app/place/9mkiZJZJafsZ8FYZ1lzykKm60AAiyw"
+   },
+   {
+    "naam": "Camperplaats Twente at Reensboer in Geesteren ov",
+    "type": "camperplaats",
+    "rating": 4.5,
+    "reviews": 15,
+    "url": "https://app.campz.app/place/klz4_G0d9NhhVlpK4iZNo38zKKegCw"
+   }
+  ],
+  "camping": {
+   "rating": null,
+   "reviews": null
+  },
+  "camperplaats": {
+   "rating": 4.1,
+   "reviews": 10
+  }
+ },
+ "Schwalm-Nette · Brüggen": {
+  "updatedAt": "2026-12-18T06:50:51.804629+00:00",
+  "nieuw": [
+   {
+    "naam": "Hoeve Linnerveld - Camping | Glamping | Camperplekken (Sint Odiliënberg)",
+    "type": "camping",
+    "rating": 4.7,
+    "reviews": 20,
+    "url": "https://app.campz.app/place/48mL9rqhXb6zvRxKKKeCC5FPAiYZYA"
+   },
+   {
+    "naam": "Camperplaats Heiderust (Baarlo)",
+    "type": "camping",
+    "rating": 4.6,
+    "reviews": 26,
+    "url": "https://app.campz.app/place/xX3qIQWNirEVa2gu-SN5_yGpIb923Q"
+   }
+  ],
+  "camping": {
+   "rating": 4.3,
+   "reviews": 16
+  },
+  "camperplaats": {
+   "rating": 4.5,
+   "reviews": 38
+  }
+ },
+ "Schinveldse Bossen · Brunssum": {
+  "updatedAt": "2026-12-18T06:50:51.804629+00:00",
+  "nieuw": [
+   {
+    "naam": "Boerderij & Kampeerplaats Aan de Diek (Stein)",
+    "type": "camping",
+    "rating": 4.6,
+    "reviews": 9,
+    "url": "https://app.campz.app/place/qx6pz12zHrJH2F7eazmkS_j1ZXxlYQ"
+   },
+   {
+    "naam": "Camping Biej de Vogel (Montfort)",
+    "type": "camping",
+    "rating": 4.4,
+    "reviews": 6,
+    "url": "https://app.campz.app/place/TdbSryJoRmEsjY6PnyaK-vXAHHYWKQ"
+   },
+   {
+    "naam": "Camperplaats Maastricht (4 Hoge Weerd)",
+    "type": "camperplaats",
+    "rating": 4.4,
+    "reviews": 33,
+    "url": "https://app.campz.app/place/TLKZLyLkOVEN5qKwwNvYn69-diBlUw"
+   }
+  ],
+  "camping": {
+   "rating": 4.2,
+   "reviews": 7
+  },
+  "camperplaats": {
+   "rating": 4.3,
+   "reviews": 40
+  }
+ },
+ "Kampina · Oisterwijk": {
+  "updatedAt": "2026-12-18T06:50:51.804629+00:00",
+  "nieuw": [
+   {
+    "naam": "Mini Camping Ter Drucht ('s-Hertogenbosch)",
+    "type": "camping",
+    "rating": 4.4,
+    "reviews": 10,
+    "url": "https://app.campz.app/place/wQOkMiEn4kntbhizh1rOmhUJJFcN5w"
+   },
+   {
+    "naam": "Mini camping De Kraanvensche Berg (Loon op Zand)",
+    "type": "camping",
+    "rating": 4.4,
+    "reviews": 15,
+    "url": "https://app.campz.app/place/YjVDFnt97_f-0X0cmvshuiXwM1PMuA"
+   },
+   {
+    "naam": "Camperplaats De Geneugten (Sint-Oedenrode)",
+    "type": "camperplaats",
+    "rating": 4.7,
+    "reviews": 12,
+    "url": "https://app.campz.app/place/FlnQ3VMmAA1yGJvAvqk1JdaKBPvhfw"
+   }
+  ],
+  "camping": {
+   "rating": 4.3,
+   "reviews": 4
+  },
+  "camperplaats": {
+   "rating": 4.6,
+   "reviews": 13
+  }
+ },
+ "Veluwezoom · Rheden": {
+  "updatedAt": "2026-12-18T06:50:51.804629+00:00",
+  "nieuw": [
+   {
+    "naam": "Camping Warnsborn (Arnhem)",
+    "type": "camping",
+    "rating": 4.6,
+    "reviews": 19,
+    "url": "https://app.campz.app/place/m71Rrh20nF-LUFhWpqChx1Sih-y7iA"
+   },
+   {
+    "naam": "Camping en Camperpark Het Gelderse Eiland (Aerdt)",
+    "type": "camping",
+    "rating": 4.5,
+    "reviews": 13,
+    "url": "https://app.campz.app/place/SabUBR0ElVNjLRzDx5H76GU5Uq6q6w"
+   },
+   {
+    "naam": "Camperplaats Groessen (15 Rijnstrangenweg)",
+    "type": "camperplaats",
+    "rating": 4.5,
+    "reviews": 17,
+    "url": "https://app.campz.app/place/BopT7nP2aP_q4H_rTwSg8pEPJyET8Q"
+   }
+  ],
+  "camping": {
+   "rating": null,
+   "reviews": null
+  },
+  "camperplaats": {
+   "rating": 4.5,
+   "reviews": 37
+  }
+ },
+ "Veluwe · Schaijk": {
+  "updatedAt": "2026-12-18T06:50:51.804629+00:00",
+  "nieuw": [
+   {
+    "naam": "minicamping Achter t Hofke (Herveld)",
+    "type": "camping",
+    "rating": 4.5,
+    "reviews": 10,
+    "url": "https://app.campz.app/place/ogW0p58fk2fQKEkwXGZrWTjagZv6Pw"
+   },
+   {
+    "naam": "Camping nr.17 (Linden)",
+    "type": "camping",
+    "rating": 4.4,
+    "reviews": 10,
+    "url": "https://app.campz.app/place/WLEaB58nQkJmRCY9PYPBJHzfmYvf9Q"
+   }
+  ],
+  "camping": {
+   "rating": null,
+   "reviews": null
+  },
+  "camperplaats": {
+   "rating": 4.5,
+   "reviews": 12
+  }
+ },
+ "Twente · Het Lankheet": {
+  "updatedAt": "2026-12-18T06:50:51.804629+00:00",
+  "nieuw": [
+   {
+    "naam": "B&B Morskershoeve (Winterswijk)",
+    "type": "camping",
+    "rating": 4.6,
+    "reviews": 8,
+    "url": "https://app.campz.app/place/Su_z8ENE3MjqQJuBcGkFKc0ZEte8jQ"
+   },
+   {
+    "naam": "Erve Hesselink (Winterswijk Huppel)",
+    "type": "camping",
+    "rating": 4.5,
+    "reviews": 11,
+    "url": "https://app.campz.app/place/kq_hLZdt--iaGy1kUiyQW8ddwlHeQw"
+   },
+   {
+    "naam": "Groenlocamperplaats Op een Bult",
+    "type": "camperplaats",
+    "rating": 4.8,
+    "reviews": 27,
+    "url": "https://app.campz.app/place/V6StGSrWORsVEh7K31z6QT2PbDWe6w"
+   }
+  ],
+  "camping": {
+   "rating": 4.4,
+   "reviews": 10
+  },
+  "camperplaats": {
+   "rating": 4.5,
+   "reviews": 14
+  }
+ },
+ "Eifel · Bad Bertrich": {
+  "updatedAt": "2026-12-18T06:50:51.804629+00:00",
+  "nieuw": [
+   {
+    "naam": "Moselcampingplatz Pünderich",
+    "type": "camping",
+    "rating": 4.4,
+    "reviews": 11,
+    "url": "https://app.campz.app/place/yqmQ8h7Ma_-dEAYWmyzvZln8oaMJzg"
+   },
+   {
+    "naam": "MoselCamping Bernkastel GmbH (Bernkastel-Kues)",
+    "type": "camping",
+    "rating": 4.3,
+    "reviews": 34,
+    "url": "https://app.campz.app/place/AadAu0zaZn2Qzbg0ph5_VKyW6zoN"
+   }
+  ],
+  "camping": {
+   "rating": 4.3,
+   "reviews": 8
+  },
+  "camperplaats": {
+   "rating": 4.6,
+   "reviews": 32
+  }
+ },
+ "Eifel · Allerheiligen Wasserfälle": {
+  "updatedAt": "2026-12-18T06:50:51.804629+00:00",
+  "nieuw": [
+   {
+    "naam": "Camping Langenwald (Freudenstadt)",
+    "type": "camping",
+    "rating": 4.6,
+    "reviews": 23,
+    "url": "https://app.campz.app/place/7HRSneI0xA2qPHgn7V7DwraRbaVkaQ"
+   },
+   {
+    "naam": "Natur-Camp Tannenfels (Baiersbronn)",
+    "type": "camping",
+    "rating": 4.4,
+    "reviews": 37,
+    "url": "https://app.campz.app/place/8BmXKfkry7c00jurYIw9qda73Vr-"
+   },
+   {
+    "naam": "Camperplaats Renchen (28A Ullenburg Straße)",
+    "type": "camperplaats",
+    "rating": 4.4,
+    "reviews": 23,
+    "url": "https://app.campz.app/place/NJKkzEeLe5-Cvnvzn1Buvv5TrJUq"
+   }
+  ],
+  "camping": {
+   "rating": 3.9,
+   "reviews": 20
+  },
+  "camperplaats": {
+   "rating": 4.3,
+   "reviews": 14
+  }
+ },
+ "Drenthe · Odoorn": {
+  "updatedAt": "2026-12-18T06:50:51.804629+00:00",
+  "nieuw": [
+   {
+    "naam": "Het Vogelbos (Erica)",
+    "type": "camping",
+    "rating": 4.5,
+    "reviews": 10,
+    "url": "https://app.campz.app/place/qCnNmBYM0tyoYVpNBMLN13ke-HPZ-w"
+   },
+   {
+    "naam": "Emsland Camp (Haren)",
+    "type": "camping",
+    "rating": 4.5,
+    "reviews": 20,
+    "url": "https://app.campz.app/place/tqAsXCkisWwbI2ObyWpnlYWFwAuy"
+   },
+   {
+    "naam": "Campererf de Beetse (Ter Apelkanaal)",
+    "type": "camperplaats",
+    "rating": 4.6,
+    "reviews": 17,
+    "url": "https://app.campz.app/place/lR53pnzgHUjPFzStDBs9_9oqjjP_uQ"
+   }
+  ],
+  "camping": {
+   "rating": 4.1,
+   "reviews": 5
+  },
+  "camperplaats": {
+   "rating": 4.4,
+   "reviews": 14
+  }
+ },
+ "Ardennen · Herbeumont": {
+  "updatedAt": "2026-12-18T06:50:51.804629+00:00",
+  "nieuw": [],
+  "camping": {
+   "rating": 4.5,
+   "reviews": 11
+  },
+  "camperplaats": {
+   "rating": 4.2,
+   "reviews": 37
   }
  }
 }
